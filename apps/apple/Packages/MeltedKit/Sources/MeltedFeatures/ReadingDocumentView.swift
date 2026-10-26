@@ -28,6 +28,14 @@ public struct ReadingDocumentView: View {
         compact ? MeltedReading.compactInset : MeltedReading.contentInset
         #endif
     }
+    private var topInset: CGFloat {
+        #if os(macOS)
+        // Compact readers already have a return action above the document.
+        compact ? MeltedReading.headingBodySpacing : inset
+        #else
+        inset
+        #endif
+    }
     @ScaledMetric(relativeTo: .body) private var readingSize = MeltedType.reading
     private var bodyScale: Double {
         #if os(iOS)
@@ -44,7 +52,8 @@ public struct ReadingDocumentView: View {
                     ReadingMarkdown(item.markdown, scale: bodyScale)
                     ReadingMetadata(item: item, termName: termName, evidenceOpen: $evidenceOpen, openSource: openSource)
                 }
-                .padding(inset)
+                .padding([.horizontal, .bottom], inset)
+                .padding(.top, topInset)
                 .frame(maxWidth: MeltedLayout.readingMaximum, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .top)
             }

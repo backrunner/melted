@@ -11,7 +11,9 @@ struct SearchPalette: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var input: String
-    @State private var highlighted: Int?
+    @State private var highlighted: SearchPaletteEntry?
+    @State private var hovered: SearchPaletteEntry?
+    @State private var keyboardScrollRequest = 0
     @State private var focusRequest = 0
 
     init(model: WorkspaceModel, close: @escaping () -> Void) {
@@ -34,6 +36,25 @@ struct SearchPalette: View {
     }
     private var selected: [Term] { model.terms.filter { model.selectedTerms($0.kind).contains($0.id) } }
     private var hasCriteria: Bool { !input.isEmpty || !selected.isEmpty }
+    private var showsContent: Bool { query.kind == nil && (!query.text.isEmpty || !selected.isEmpty) }
+    private var results: [Briefing] { showsContent && model.hasCurrentResults ? model.items : [] }
+    private var entries: [SearchPaletteEntry] {
+        let terms = suggestions.map { SearchPaletteEntry.term($0.id) }
+        guard showsContent else { return terms }
+        var content = results.map { SearchPaletteEntry.content($0.id) }
+        if model.currentResultError != nil { content.append(.retry) }
+        else if model.hasCurrentResults, model.nextCursor != nil { content.append(.more) }
+        return content + terms
+    }
+    private var resultSummary: String {
+        if let kind = query.kind { return "\(suggestions.count) 个\(kindName(kind))建议" }
+        guard showsContent else { return "输入关键词或选择筛选" }
+        if model.currentResultError != nil { return "搜索失败" }
+        guard model.hasCurrentResults else { return "正在搜索…" }
+        if model.loading { return "正在载入更多…" }
+        if model.nextCursor != nil { return "\(model.total) 条结果，已显示 \(model.items.count) 条" }
+        return "\(model.total) 条结果"
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -64,52 +85,38 @@ struct SearchPalette: View {
                     }
                     .padding(.horizontal, 18)
                 }
+                .frame(height: 24)
                 .padding(.bottom, 12)
                 .transition(.opacity)
             }
 
-            if !suggestions.isEmpty {
-                Rectangle().fill(palette.separator).frame(height: 1)
-                ScrollViewReader { proxy in
-                    MeltedScrollView {
-                        VStack(alignment: .leading, spacing: 1) {
-                            ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, term in
-                                // A group heading names the kind once instead of repeating it on every row.
-                                if index == 0 || suggestions[index - 1].kind != term.kind {
-                                    Text(kindName(term.kind))
-                                        .font(.system(size: MeltedType.metadata, weight: .semibold))
-                                        .foregroundStyle(palette.secondary)
-                                        .padding(.horizontal, 10)
-                                        .padding(.top, index == 0 ? 4 : 12)
-                                        .padding(.bottom, 4)
-                                        .accessibilityAddTraits(.isHeader)
-                                }
-                                suggestionRow(term, index: index).id(term.id)
-                            }
-                        }
-                        .padding(8)
+            Rectangle().fill(palette.separator).frame(height: 1)
+            ScrollViewReader { proxy in
+                MeltedScrollView {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Color.clear.frame(height: 0).id("search-top")
+                        if showsContent { contentResults }
+                        termSuggestions
                     }
-                    .frame(maxHeight: 280)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onChange(of: highlighted) { _, value in
-                        if let value, suggestions.indices.contains(value) { proxy.scrollTo(suggestions[value].id) }
-                    }
+                    .padding(8)
                 }
-            } else if let kind = query.kind {
-                Rectangle().fill(palette.separator).frame(height: 1)
-                Text("没有匹配的\(kindName(kind))")
-                    .font(.system(size: MeltedType.control))
-                    .foregroundStyle(palette.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 24)
+                .frame(maxHeight: 280)
+                .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: keyboardScrollRequest) { _, _ in
+                    // Keep keyboard selection clear of the edge fade. Hovering a
+                    // result should never move the list under the pointer.
+                    if let highlighted { proxy.scrollTo(highlighted, anchor: .center) }
+                }
+                .onChange(of: input) { _, _ in proxy.scrollTo("search-top", anchor: .top) }
+                .onChange(of: model.filter) { _, _ in proxy.scrollTo("search-top", anchor: .top) }
             }
 
             Rectangle().fill(palette.separator).frame(height: 1)
             HStack(spacing: 12) {
-                if model.loading {
+                if showsContent && (model.loading || (!model.hasCurrentResults && model.currentResultError == nil)) {
                     ProgressView().controlSize(.small)
                 }
-                Text(model.loading ? "正在搜索…" : "\(model.total) 条结果")
+                Text(resultSummary)
                     .font(.system(size: MeltedType.metadata))
                     .foregroundStyle(palette.secondary)
                     .monospacedDigit()
@@ -126,10 +133,11 @@ struct SearchPalette: View {
                     .foregroundStyle(palette.accent)
                 }
                 Spacer()
-                Button("完成", action: close)
-                    .buttonStyle(MeltedPrimaryButtonStyle())
-                    .frame(height: 28)
-                    .keyboardShortcut(.return, modifiers: [])
+                Button(action: close) {
+                    Text("完成")
+                        .frame(minHeight: MeltedPanelMetrics.controlHeight)
+                }
+                .buttonStyle(MeltedPrimaryButtonStyle())
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
@@ -140,6 +148,11 @@ struct SearchPalette: View {
         .shadow(color: .black.opacity(scheme == .dark ? 0.45 : 0.10), radius: 24, y: 12)
         .animation(reduceMotion ? nil : MeltedMotion.content, value: selected.map(\.id))
         .onChange(of: input) { _, value in model.filter.q = query.kind == nil ? value : ""; highlighted = nil }
+        .onChange(of: model.filter) { _, _ in highlighted = nil }
+        .onChange(of: entries) { _, values in
+            if let highlighted, !values.contains(highlighted) { self.highlighted = nil }
+            if let hovered, !values.contains(hovered) { self.hovered = nil }
+        }
         .onExitCommand(perform: close)
         .accessibilityAddTraits(.isModal)
     }
@@ -168,7 +181,84 @@ struct SearchPalette: View {
         .accessibilityLabel("移除\(kindName(term.kind))：\(term.name)")
     }
 
-    private func suggestionRow(_ term: Term, index: Int) -> some View {
+    @ViewBuilder
+    private var termSuggestions: some View {
+        if suggestions.isEmpty, let kind = query.kind {
+            message("没有匹配的\(kindName(kind))")
+        } else {
+            ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, term in
+                if index == 0 || suggestions[index - 1].kind != term.kind {
+                    sectionHeading("\(kindName(term.kind))建议")
+                }
+                suggestionRow(term).id(SearchPaletteEntry.term(term.id))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var contentResults: some View {
+        sectionHeading("内容")
+        if let error = model.currentResultError {
+            message(error)
+            actionRow("重新搜索", entry: .retry) { Task { await model.reload() } }
+        } else if !model.hasCurrentResults {
+            message("正在搜索…")
+        } else if results.isEmpty {
+            message("没有匹配的内容")
+        } else {
+            ForEach(results) { item in
+                let entry = SearchPaletteEntry.content(item.id)
+                Button { open(item.id) } label: {
+                    SearchResultRow(item: item, category: model.termName(item.categoryId),
+                                    highlighted: highlighted == entry, hovered: hovered == entry)
+                }
+                .buttonStyle(ContentRowButtonStyle())
+                .onHover { hover(entry, active: $0) }
+                .id(entry)
+            }
+            if let error = model.paginationError { message(error) }
+            if model.nextCursor != nil {
+                actionRow(model.loading ? "正在载入更多…" : (model.paginationError == nil ? "载入更多" : "重试载入更多"), entry: .more) {
+                    Task { await loadMore() }
+                }
+                .disabled(model.loading)
+            }
+        }
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: MeltedType.metadata, weight: .semibold))
+            .foregroundStyle(palette.secondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func message(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: MeltedType.control))
+            .foregroundStyle(palette.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(16)
+    }
+
+    private func actionRow(_ title: String, entry: SearchPaletteEntry, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: MeltedType.control, weight: .medium))
+                .foregroundStyle(palette.accent)
+                .frame(maxWidth: .infinity, minHeight: MeltedPanelMetrics.controlHeight)
+                .background(highlighted == entry || hovered == entry ? palette.selection : .clear,
+                            in: RoundedRectangle(cornerRadius: MeltedReading.cornerRadius))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ContentRowButtonStyle())
+        .onHover { hover(entry, active: $0) }
+        .id(entry)
+    }
+
+    private func suggestionRow(_ term: Term) -> some View {
         let isOn = model.selectedTerms(term.kind).contains(term.id)
         return Button { choose(term) } label: {
             HStack(spacing: 10) {
@@ -184,11 +274,12 @@ struct SearchPalette: View {
             }
             .padding(.horizontal, 10)
             .frame(height: 32)
-            .background(highlighted == index ? palette.selection : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .background(highlighted == .term(term.id) || hovered == .term(term.id) ? palette.selection : .clear,
+                        in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { if $0 { highlighted = index } }
+        .onHover { hover(.term(term.id), active: $0) }
         .accessibilityLabel("\(kindName(term.kind))：\(term.name)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -201,12 +292,40 @@ struct SearchPalette: View {
         input = ""; model.filter.q = ""; highlighted = nil; focusRequest += 1
     }
     private func submit() {
-        if let highlighted, suggestions.indices.contains(highlighted) { choose(suggestions[highlighted]) }
-        else if query.kind != nil, suggestions.count == 1 { choose(suggestions[0]) }
-        else { close() }
+        // Typing Return completes the search unless arrow keys selected an entry.
+        // Pointer hover is visual feedback, not a keyboard selection.
+        guard let target = highlighted, entries.contains(target) else { close(); return }
+        switch target {
+        case let .term(id): if let term = suggestions.first(where: { $0.id == id }) { choose(term) }
+        case let .content(id): open(id)
+        case .more: Task { await loadMore() }
+        case .retry: Task { await model.reload() }
+        }
+    }
+    private func open(_ id: String) {
+        guard model.hasCurrentResults, results.contains(where: { $0.id == id }) else { return }
+        if model.selectedID == id, model.detail == nil { Task { await model.select() } }
+        model.selectedID = id
+        close()
+    }
+    private func loadMore() async {
+        guard !model.loading else { return }
+        let selection = model.filter
+        let previousIDs = Set(results.map(\.id))
+        let selectNewResult = highlighted == .more
+        await model.loadMore()
+        if selectNewResult, selection == model.filter,
+           let next = results.first(where: { !previousIDs.contains($0.id) }) {
+            highlighted = .content(next.id)
+            keyboardScrollRequest += 1
+        }
     }
     private func move(_ amount: Int) {
-        guard !suggestions.isEmpty else { return }
-        highlighted = max(0, min(suggestions.count - 1, (highlighted ?? (amount > 0 ? -1 : suggestions.count)) + amount))
+        highlighted = SearchPaletteEntry.moved(from: highlighted, by: amount, in: entries)
+        keyboardScrollRequest += 1
+    }
+    private func hover(_ entry: SearchPaletteEntry, active: Bool) {
+        if active { hovered = entry }
+        else if hovered == entry { hovered = nil }
     }
 }

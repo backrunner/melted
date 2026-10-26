@@ -37,9 +37,18 @@ struct WorkspaceView: View {
                                 ContentListView(model: model).frame(minWidth: 280, idealWidth: MeltedLayout.listIdeal, maxWidth: 360)
                                 ReaderView(model: model, compact: false).frame(minWidth: 440, maxWidth: .infinity)
                             }
-                        } else if model.selectedID != nil {
-                            ReaderView(model: model, compact: true)
-                        } else { ContentListView(model: model) }
+                        } else {
+                            ZStack {
+                                // Preserve the native scroll view and its offset while reading.
+                                ContentListView(model: model)
+                                    .opacity(model.selectedID == nil ? 1 : 0)
+                                    .allowsHitTesting(model.selectedID == nil)
+                                    .accessibilityHidden(model.selectedID != nil)
+                                if model.selectedID != nil {
+                                    ReaderView(model: model, compact: true)
+                                }
+                            }
+                        }
                     }
                 }
                 .animation(reduceMotion ? nil : MeltedMotion.content, value: model.banner)
@@ -51,6 +60,7 @@ struct WorkspaceView: View {
         .sheet(isPresented: $searchOpen) {
             SearchPalette(model: model) { searchOpen = false }
                 .frame(width: min(560, max(320, width - 64)))
+                .modifier(SearchPresentationSizing())
         }
         .task(id: model.filter) { if model.connected { await model.reload() } }
         .task(id: model.selectedID) { await model.select() }
@@ -58,4 +68,17 @@ struct WorkspaceView: View {
         .onChange(of: model.connected) { _, connected in if !connected { searchOpen = false } }
     }
 
+}
+
+private struct SearchPresentationSizing: ViewModifier {
+    @State private var height: CGFloat?
+
+    func body(content: Content) -> some View {
+        // Propagate the ideal content height to the sheet's size constraints.
+        // A fixedSize alone leaves AppKit using the height from first presentation.
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            .frame(height: height)
+    }
 }

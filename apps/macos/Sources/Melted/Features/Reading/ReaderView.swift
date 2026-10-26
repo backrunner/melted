@@ -18,24 +18,24 @@ struct ReaderView: View {
     var body: some View {
         VStack(spacing: 0) {
             if compact {
-                HStack(spacing: 8) {
+                HStack {
                     Button {
                         model.selectedID = nil
                     } label: {
                         Label("返回", systemImage: "chevron.left")
                             .labelStyle(.titleAndIcon)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: MeltedType.control, weight: .medium))
                             .foregroundStyle(palette.accent)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                            .frame(minHeight: MeltedReading.actionHeight)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     Spacer()
                 }
                 .padding(.horizontal, MeltedReading.compactInset)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
+                .padding(.top, MeltedReading.blockInset)
+                .frame(maxWidth: MeltedLayout.readingMaximum, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
             if model.loadingDetail {
                 LoadingState("正在载入正文…")
