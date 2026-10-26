@@ -4,21 +4,21 @@
 
 ## 配置实例
 
-实例地址与路由授权由运营者配置，用户只能选择相对路由。默认没有实例，不会自动连接公共服务。配置启用后，discovery 声明 collectors，processing 展示实例 origin、公开路由请求用途及版本 hash；不包含密钥。统一使用 `PLUGIN_CONFIG` 的 `rsshub` 配置项；Node YAML 对应 `plugins.rsshub`。显式环境变量覆盖 YAML。
+实例地址与路由授权由运营者配置，用户只能选择相对路由。代码不设默认实例，仓库配置模板的地址留空；不推荐或优先选择某个免费服务，也不自动连接或回退到公共实例。未配置时插件不可用；启用前必须由运营者填写有效实例地址。配置启用后，discovery 声明 collectors，processing 展示实例 origin、公开路由请求用途及版本 hash；不包含密钥。统一使用 `PLUGIN_CONFIG` 的 `rsshub` 配置项；Node YAML 对应 `plugins.rsshub`。显式环境变量覆盖 YAML。
 
 ```json
-{"base_url":"https://feeds.example.com","allowed_routes":["/bbc","/douban/book/latest","/hackernews"],"allow_private":false}
+{"base_url":"","allowed_routes":["/bbc","/douban/book/latest","/hackernews"],"allow_private":false}
 ```
 
-不必自行部署 RSSHub 容器：可直接配置官方或其他允许运营者使用的公共 HTTPS 实例。例如在 `.env` 设置：
+运营者可自行选择自托管或允许使用的公共 HTTPS 实例，不必部署 RSSHub 容器。填写实例地址后的环境变量结构如下：
 
 ```sh
-PLUGIN_CONFIG={"rsshub":{"base_url":"https://rsshub.rssforever.com","allowed_routes":["/bbc","/douban/book/latest"],"allow_private":false}}
+PLUGIN_CONFIG={"rsshub":{"base_url":"","allowed_routes":["/bbc","/douban/book/latest"],"allow_private":false}}
 ```
 
-此时不启用 `rsshub` Compose profile。官方[公共实例说明](https://docs.rsshub.app/guide/instances)允许直接使用实例；[FAQ](https://docs.rsshub.app/guide/faqs)说明 `rsshub.app` 免费、缓存 120 分钟，严格反爬路由可能不稳定（2026-10-27 查阅）。示例不代表当前网络或所选路由已实测成功；目录和采集接口都需实际可达。订阅路径会发往所选实例；更换实例会改变处理目的地声明，因此不自动切换到另一个公共服务。自托管是控制上游配置与可用性的选项，不是 Melted 的强制依赖。
+这里的空值是待填写字段，不是可直接启用的有效 URL。使用外部实例时不启用 `rsshub` Compose profile；部署者需自行确认实例的使用条件、目录接口和所需路由是否可达。订阅路径会发往所选实例，更换实例会改变处理目的地声明，因此不自动切换到另一个公共服务。
 
-2026-10-27 本机 HTTP 探测：官方社区列表中的 `rsshub.rssforever.com/api/namespace` 返回 200，`/bbc/world-asia?format=json`、`/douban/book/latest?format=json` 分别返回有效 JSON Feed 1.1 的 17、10 条条目；上述配置采用该实例。其 `/hackernews/best?format=json` 返回 503。`rsshub.app/api/namespace` 和 `/hackernews/best?format=json` 均返回 403；这只描述本次网络出口与路由结果，不保证持续可用。选择公共实例后仍应从实际 Melted 服务端网络验证目录及所需来源；HTTP 探测不等于双后端采集入库验收。
+本机开发者可在忽略的 `.local/plugins.env` 中填写临时使用的实例；该选择只用于本地开发，不复制到源码、发布配置模板或用户默认值，也不代表对服务的推荐。某次网络探测结果仅作为带日期的验收事实保留，不能据此设置产品偏好。
 
 `allowed_routes` 按完整路径段匹配：`/bbc` 允许 `/bbc/world-asia`，不允许 `/bbcevil`。禁止 query、fragment、控制字符、路径穿越、双重编码和改变 origin。来源名称、ID 和游标拒绝无法在两个后端一致存储的文本。运营者应只授权公开路由；不要授权私人关注、登录通知、任意 URL 抓取或上游 AI 转换路由。固定实例是运营者信任的网络目标，不是任意 URL 抓取代理。实例 DNS、上游采集权限及 egress 隔离仍由运营者负责，路径检查不构成第三方 RSSHub 的沙箱。
 

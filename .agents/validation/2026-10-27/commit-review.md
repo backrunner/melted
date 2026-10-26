@@ -36,6 +36,6 @@ iOS 第一轮唯一失败为 `ReadingUITests.testLargestTextAndDoubleReadingScal
 
 ## RSSHub 公共实例
 
-源码已支持任意获运营者授权的固定公共 HTTPS 实例；Compose 的 RSSHub profile 和 Apple Container 的 RSSHub 开发命令均为可选。新增[配置示例和探测结果](../../../server/docs/rsshub.md)，没有切换本机运行配置或自动改写来源处理目的地。
+源码已支持任意获运营者授权的固定公共 HTTPS 实例；Compose 的 RSSHub profile 和 Apple Container 的 RSSHub 开发命令均为可选。本轮新增[配置说明](../../../server/docs/rsshub.md)，当时没有切换本机运行配置或自动改写来源处理目的地。后续按用户要求将具名公共服务示例移除：代码保持无默认实例、仓库模板地址留空，本机开发者的临时选择不作为产品推荐。
 
 本机 HTTP 探测中，`rsshub.rssforever.com` 目录返回 200，BBC 与豆瓣新书路由返回有效 JSON Feed 1.1（17、10 条）；该实例 Hacker News 路由返回 503。`hub.slarker.me` 目录和 BBC 路由返回 200，豆瓣与 Hacker News 请求超时。`rsshub.app` 的目录及 Hacker News 路由返回 403，`rsshub.pseudoyu.com` 连接失败。探测不保证持续可用，也不等于公共实例的双后端采集入库验收。

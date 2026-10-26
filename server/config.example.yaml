@@ -60,7 +60,8 @@ development:
 # Keys stay in RSSHUB_ACCESS_KEY or server-side secret configuration.
 # plugins:
 #   rsshub:
-#     base_url: https://feeds.example.com
+#     # No default instance; fill in an operator-selected URL before enabling.
+#     base_url: ""
 #     allowed_routes: [/bbc, /douban/book/latest, /hackernews]
 #   feed:
 #     allowed_origins: [https://feeds.bbci.co.uk, https://www.jsonfeed.org]

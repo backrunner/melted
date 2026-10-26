@@ -85,8 +85,10 @@ collect 返回 202 与 `{"status":"accepted","receipt_id":"…"}`；只表示任
 `PLUGIN_CONFIG` 是按 ID 分组的服务端 JSON；Node YAML 使用 `plugins`，API 与后台 worker 必须使用一致配置。它与 `server/plugins.json` 的安装/启用清单不同，不赋予安装代码的能力。
 
 ```json
-{"rsshub":{"base_url":"https://feeds.example.com","allowed_routes":["/bbc","/douban/book/latest","/hackernews"]}}
+{"rsshub":{"base_url":"","allowed_routes":["/bbc","/douban/book/latest","/hackernews"]}}
 ```
+
+RSSHub 实例地址留空，不提供默认值或推荐的免费服务；启用前由运营者填写所选实例地址。未配置时保持插件不可用，不自动选择公共实例或回退到其他服务。
 
 统一使用 `PLUGIN_CONFIG` / YAML `plugins`。`RSSHUB_ACCESS_KEY` 是 RSSHub 的独立服务端 secret。网络授权范围和凭据留在运营配置；账户只能选择运营者允许的实例/relay，不能新增网络目的地。公开目录只包含可设置字段及公开选项，processing 单独披露不带凭据的 origin。Cloudflare 只连接运营者配置的公开 HTTPS/WSS；Node 内网目标须逐个明确授权。
 
