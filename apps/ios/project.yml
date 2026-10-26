@@ -1,0 +1,71 @@
+name: Melted
+options:
+  minimumXcodeGenVersion: 2.44.0
+  deploymentTarget:
+    iOS: '17.0'
+  createIntermediateGroups: true
+packages:
+  MeltedKit:
+    path: ../apple/Packages/MeltedKit
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    MARKETING_VERSION: '0.2.0'
+    CURRENT_PROJECT_VERSION: '13'
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Melted:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: Resources
+        excludes: [Info.plist, Simulator.entitlements]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alkinum.melted
+        INFOPLIST_FILE: Resources/Info.plist
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": Resources/Simulator.entitlements
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    dependencies:
+      - package: MeltedKit
+        products: [MeltedFeatures, MeltedCore, MeltedClientState, MeltedDesignSystem, MeltedRendering]
+  MeltedTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - ../apple/Packages/MeltedKit/Tests/MeltedClientStateTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alkinum.melted.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - package: MeltedKit
+        products: [MeltedFeatures, MeltedCore, MeltedClientState, MeltedDesignSystem, MeltedRendering]
+  MeltedUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alkinum.melted.uitests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Melted
+schemes:
+  Melted:
+    build:
+      targets:
+        Melted: all
+        MeltedTests: [test]
+        MeltedUITests: [test]
+    test:
+      gatherCoverageData: true
+      targets: [MeltedTests, MeltedUITests]

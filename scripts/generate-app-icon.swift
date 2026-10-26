@@ -17,7 +17,7 @@ func color(_ hex: String) -> CGColor {
     ])!
 }
 
-func raster(_ side: Int, mark: CGPath, paper: CGColor, ink: CGColor) throws -> Data {
+func raster(_ side: Int, mark: CGPath, paper: CGColor, ink: CGColor, mobile: Bool = false) throws -> Data {
     let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8,
                             bytesPerRow: side * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -26,12 +26,17 @@ func raster(_ side: Int, mark: CGPath, paper: CGColor, ink: CGColor) throws -> D
     context.translateBy(x: 0, y: 1024)
     context.scaleBy(x: 1, y: -1)
     context.saveGState()
-    context.setShadow(offset: CGSize(width: 0, height: 8), blur: 16,
-                      color: CGColor(gray: 0, alpha: 0.14))
-    context.setFillColor(paper)
-    context.addPath(CGPath(roundedRect: CGRect(x: 80, y: 80, width: 864, height: 864),
-                           cornerWidth: 196, cornerHeight: 196, transform: nil))
-    context.fillPath()
+    if mobile {
+        context.setFillColor(paper)
+        context.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    } else {
+        context.setShadow(offset: CGSize(width: 0, height: 8), blur: 16,
+                          color: CGColor(gray: 0, alpha: 0.14))
+        context.setFillColor(paper)
+        context.addPath(CGPath(roundedRect: CGRect(x: 80, y: 80, width: 864, height: 864),
+                               cornerWidth: 196, cornerHeight: 196, transform: nil))
+        context.fillPath()
+    }
     context.restoreGState()
     context.setFillColor(ink)
     context.addPath(mark)
@@ -93,6 +98,7 @@ do {
 
     """
     let outputs = ["AppIcon.svg": Data(svg.utf8), "AppIcon.png": try Data(contentsOf: iconset.appendingPathComponent("icon_512x512@2x.png")),
+                   "AppIcon-iOS.png": try raster(1024, mark: mark, paper: color(paper), ink: color(ink), mobile: true),
                    "AppIcon.icns": try Data(contentsOf: icns)]
     if !checking { try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true) }
     for (filename, content) in outputs {
@@ -104,6 +110,13 @@ do {
             }
         } else { try content.write(to: target) }
     }
+    let mobileTarget = root.appendingPathComponent("apps/ios/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+    if checking {
+        guard try Data(contentsOf: mobileTarget) == outputs["AppIcon-iOS.png"]! else {
+            fputs("iOS App icon differs from its generated source.\n", stderr)
+            exit(1)
+        }
+    } else { try outputs["AppIcon-iOS.png"]!.write(to: mobileTarget) }
     print(checking ? "PASS: app icon matches brand geometry and palette." : "Generated SVG, 1024 PNG and multi-resolution ICNS in assets/app-icon.")
 } catch {
     fputs("App icon generation failed: \(error)\n", stderr)

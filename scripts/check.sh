@@ -16,3 +16,4 @@ cd "$repo/apps/macos"
 swift test
 cd "$repo"
 sh scripts/build-macos.sh
+sh scripts/build-ios.sh test
