@@ -1,36 +1,40 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
+import Combine
 import MeltedCore
 
-struct SourceBatchDraft: Identifiable {
-    let id: String
-    let common, configuration: PluginConfiguration
+public struct SourceBatchDraft: Identifiable {
+    public let id: String
+    public let common, configuration: PluginConfiguration
+    public init(id: String, common: PluginConfiguration, configuration: PluginConfiguration) {
+        self.id = id; self.common = common; self.configuration = configuration
+    }
 }
-struct SourceBatchResult {
-    var saved: Set<String> = []
-    var errors: [String: String] = [:]
+public struct SourceBatchResult {
+    public var saved: Set<String> = []
+    public var errors: [String: String] = [:]
 }
 @MainActor
-final class SourceSettingsModel: ObservableObject {
-    @Published private(set) var catalog: PluginCatalog?
-    @Published private(set) var sources: [PluginSource] = []
-    @Published private(set) var receipts: [String: CollectionReceipt] = [:]
-    @Published private(set) var loading = false
-    @Published private(set) var busy = false
-    @Published var error: String?
-    @Published var notice: String?
+public final class SourceSettingsModel: ObservableObject {
+    @Published public private(set) var catalog: PluginCatalog?
+    @Published public private(set) var sources: [PluginSource] = []
+    @Published public private(set) var receipts: [String: CollectionReceipt] = [:]
+    @Published public private(set) var loading = false
+    @Published public private(set) var busy = false
+    @Published public var error: String?
+    @Published public var notice: String?
     private let client: any PluginClient
     private var generation = UUID()
-    init(client: any PluginClient) { self.client = client }
+    public init(client: any PluginClient) { self.client = client }
 
-    func presets(_ plugin: PluginDescriptor, query: String, cursor: String?) async throws -> PluginPresetPage {
+    public func presets(_ plugin: PluginDescriptor, query: String, cursor: String?) async throws -> PluginPresetPage {
         try await client.pluginPresets(plugin, query: query, cursor: cursor)
     }
-    func resolvePreset(_ preset: PluginPreset, plugin: PluginDescriptor, input: PluginConfiguration) async throws -> PluginPresetResolution {
+    public func resolvePreset(_ preset: PluginPreset, plugin: PluginDescriptor, input: PluginConfiguration) async throws -> PluginPresetResolution {
         try await client.resolvePreset(preset, plugin: plugin, input: input)
     }
-    func load() async {
+    public func load() async {
         guard !loading else { return }
         let current = generation
         loading = true; error = nil
@@ -45,7 +49,7 @@ final class SourceSettingsModel: ObservableObject {
             self.catalog = result.0; self.sources = result.1
         } catch is CancellationError {} catch { if current == generation { self.error = message(error) } }
     }
-    func save(_ source: PluginSource?, plugin: PluginDescriptor, common: PluginConfiguration, configuration: PluginConfiguration, requestID: String) async -> Bool {
+    public func save(_ source: PluginSource?, plugin: PluginDescriptor, common: PluginConfiguration, configuration: PluginConfiguration, requestID: String) async -> Bool {
         guard !busy else { return false }
         busy = true; error = nil; notice = nil
         defer { busy = false }
@@ -56,7 +60,7 @@ final class SourceSettingsModel: ObservableObject {
             notice = "来源已保存"; return true
         } catch { self.error = message(error); return false }
     }
-    func remove(_ source: PluginSource) async {
+    public func remove(_ source: PluginSource) async {
         guard !busy else { return }
         busy = true; error = nil; notice = nil
         defer { busy = false }
@@ -64,7 +68,7 @@ final class SourceSettingsModel: ObservableObject {
         catch { self.error = message(error) }
     }
     /// Each row has its own durable idempotency key. A failed retry never replays successful rows.
-    func addBatch(_ drafts: [SourceBatchDraft], plugin: PluginDescriptor) async -> SourceBatchResult {
+    public func addBatch(_ drafts: [SourceBatchDraft], plugin: PluginDescriptor) async -> SourceBatchResult {
         guard !busy, drafts.count <= 20 else { return SourceBatchResult(errors: Dictionary(uniqueKeysWithValues: drafts.map { ($0.id, "请稍后重试") })) }
         busy = true; error = nil; notice = nil
         defer { busy = false }
@@ -81,7 +85,7 @@ final class SourceSettingsModel: ObservableObject {
         notice = result.errors.isEmpty ? "已添加 \(result.saved.count) 个订阅" : "已添加 \(result.saved.count) 个，\(result.errors.count) 个未完成"
         return result
     }
-    func toggle(_ source: PluginSource) async {
+    public func toggle(_ source: PluginSource) async {
         guard !busy else { return }
         busy = true; error = nil; notice = nil
         defer { busy = false }
@@ -92,7 +96,7 @@ final class SourceSettingsModel: ObservableObject {
             notice = saved.enabled ? "已启用自动采集" : "已暂停采集，已有资料保留"
         } catch { self.error = message(error) }
     }
-    func perform(_ action: PluginAction, source: PluginSource, plugin: PluginDescriptor, input: PluginConfiguration, requestID: String) async -> Bool {
+    public func perform(_ action: PluginAction, source: PluginSource, plugin: PluginDescriptor, input: PluginConfiguration, requestID: String) async -> Bool {
         guard !busy else { return false }
         busy = true; error = nil; notice = nil
         defer { busy = false }
@@ -109,7 +113,7 @@ final class SourceSettingsModel: ObservableObject {
             return true
         } catch { self.error = message(error); return false }
     }
-    func refreshReceipt(_ id: String, sourceID: String) async {
+    public func refreshReceipt(_ id: String, sourceID: String) async {
         let current = generation
         do {
             let receipt = try await client.collectionReceipt(id)
@@ -124,7 +128,7 @@ final class SourceSettingsModel: ObservableObject {
             }
         } catch is CancellationError {} catch { self.error = message(error) }
     }
-    func pollReceipts() async {
+    public func pollReceipts() async {
         guard !busy, !loading, !sources.isEmpty else { return }
         let current = generation
         do {

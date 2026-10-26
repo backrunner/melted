@@ -29,8 +29,23 @@ lines += ['    private let dark: Bool', '    public init(_ scheme: ColorScheme) 
 for name, value in tokens['macLayoutPt'].items():
     lines.append(f'    public static let {name}: CGFloat = {value}')
 lines += ['}', '', 'public enum MeltedType {']
+lines += ['    #if os(iOS)']
+for name, value in tokens['iosTypographyPt'].items():
+    lines.append(f'    public static let {name}: CGFloat = {value}')
+lines += ['    #else']
 for name, value in tokens['macTypographyPt'].items():
     lines.append(f'    public static let {name}: CGFloat = {value}')
+lines += ['    #endif']
+lines += ['}', '', 'public enum MeltedMobileLayout {']
+for name, value in tokens['iosLayoutPt'].items():
+    lines.append(f'    public static let {name}: CGFloat = {value}')
+lines += ['}', '', 'public enum MeltedTextRole: CaseIterable {', '    case ' + ', '.join(tokens['iosTextStyles']), '', '    public var textStyle: Font.TextStyle {', '        switch self {']
+for name, value in tokens['iosTextStyles'].items():
+    lines.append(f'        case .{name}: .{value}')
+lines += ['        }', '    }', '', '    public var baseSize: CGFloat {', '        switch self {']
+for name in tokens['iosTextStyles']:
+    lines.append(f'        case .{name}: MeltedType.{name}')
+lines += ['        }', '    }']
 lines += ['}', '', 'public enum MeltedReading {']
 for name, value in tokens['readingMetricsPt'].items():
     lines.append(f'    public static let {name}: CGFloat = {value}')

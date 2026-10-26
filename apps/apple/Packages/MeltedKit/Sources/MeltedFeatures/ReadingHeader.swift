@@ -15,7 +15,7 @@ struct ReadingHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MeltedReading.headingBodySpacing) {
             Text(item.title)
-                .font(.system(size: MeltedType.title * scale, weight: .semibold))
+                .meltedFont(.title, weight: .semibold, scale: scale)
                 .lineSpacing(MeltedReading.titleLineSpacing * scale)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled).accessibilityAddTraits(.isHeader)
@@ -32,7 +32,7 @@ struct ReadingHeader: View {
             }
             if item.requiresEvidenceNotice {
                 Text(item.evidenceLabel)
-                    .font(.system(size: MeltedType.control))
+                    .meltedFont(.control)
                     .foregroundStyle(palette.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -44,9 +44,13 @@ struct ReadingHeader: View {
             ? .dateTime.month().day().hour().minute()
             : .dateTime.year().month().day().hour().minute()
         return Text(item.updatedAt, format: format)
-            .font(.system(size: MeltedType.metadata))
+            .meltedFont(.metadata)
             .foregroundStyle(palette.secondary)
+            #if os(iOS)
+            .fixedSize(horizontal: false, vertical: true)
+            #else
             .fixedSize()
+            #endif
             .help("更新时间 \(item.updatedAt.formatted(date: .complete, time: .shortened))")
             .accessibilityLabel("更新时间 \(item.updatedAt.formatted(date: .complete, time: .shortened))")
     }
@@ -57,6 +61,13 @@ struct ReadingHeader: View {
             Button {
                 toggleSaved()
             } label: {
+                #if os(iOS)
+                Label(item.state.saved ? "已收藏" : "收藏", systemImage: item.state.saved ? "bookmark.fill" : "bookmark")
+                    .meltedFont(.control, weight: .medium)
+                    .frame(minHeight: MeltedMobileLayout.minimumTouchTarget)
+                    .contentShape(Rectangle())
+                    .foregroundStyle(item.state.saved ? palette.accent : palette.secondary)
+                #else
                 HStack(spacing: 6) {
                     Image(systemName: item.state.saved ? "bookmark.fill" : "bookmark")
                         .font(.system(size: 11, weight: .medium))
@@ -77,8 +88,10 @@ struct ReadingHeader: View {
                             lineWidth: 0.5
                         )
                 )
+                #endif
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("reader-save")
             .accessibilityLabel(item.state.saved ? "取消收藏" : "收藏")
             .help(item.state.saved ? "取消收藏" : "收藏这条资讯")
 

@@ -45,12 +45,56 @@ public enum MeltedLayout {
 }
 
 public enum MeltedType {
+    #if os(iOS)
+    public static let title: CGFloat = 24
+    public static let section: CGFloat = 17
+    public static let reading: CGFloat = 17
+    public static let row: CGFloat = 17
+    public static let control: CGFloat = 17
+    public static let metadata: CGFloat = 13
+    #else
     public static let title: CGFloat = 24
     public static let section: CGFloat = 17
     public static let reading: CGFloat = 16
     public static let row: CGFloat = 14
     public static let control: CGFloat = 13
     public static let metadata: CGFloat = 12
+    #endif
+}
+
+public enum MeltedMobileLayout {
+    public static let referenceWidth: CGFloat = 390
+    public static let referenceHeight: CGFloat = 844
+    public static let contentInset: CGFloat = 20
+    public static let minimumTouchTarget: CGFloat = 44
+    public static let connectionCeilingExtension: CGFloat = 32
+    public static let connectionDripGutter: CGFloat = 16
+}
+
+public enum MeltedTextRole: CaseIterable {
+    case title, section, reading, row, control, metadata
+
+    public var textStyle: Font.TextStyle {
+        switch self {
+        case .title: .title2
+        case .section: .headline
+        case .reading: .body
+        case .row: .body
+        case .control: .body
+        case .metadata: .footnote
+        }
+    }
+
+    public var baseSize: CGFloat {
+        switch self {
+        case .title: MeltedType.title
+        case .section: MeltedType.section
+        case .reading: MeltedType.reading
+        case .row: MeltedType.row
+        case .control: MeltedType.control
+        case .metadata: MeltedType.metadata
+        }
+    }
 }
 
 public enum MeltedReading {

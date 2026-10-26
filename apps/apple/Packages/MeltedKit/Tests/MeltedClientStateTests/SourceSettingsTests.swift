@@ -3,7 +3,7 @@
 import Foundation
 import Testing
 import MeltedCore
-@testable import Melted
+@testable import MeltedClientState
 
 private func settingsFixture<T: Decodable>(_ file: String, as: T.Type = T.self) throws -> T {
     var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

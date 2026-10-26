@@ -4,7 +4,7 @@ import Foundation
 import MeltedCore
 
 // The workspace coordinates UI state; credentials and transport stay in MeltedCore.
-protocol WorkspaceClient: PluginClient {
+public protocol WorkspaceClient: PluginClient {
     func discover() async throws -> (Discovery, ProcessingManifest)
     func restore(account: String) async throws -> Bool
     func login(localOnly: Bool) async throws -> String

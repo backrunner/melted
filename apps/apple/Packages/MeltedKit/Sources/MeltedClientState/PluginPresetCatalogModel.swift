@@ -1,19 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
+import Combine
 import MeltedCore
 
 @MainActor
-final class PluginPresetCatalogModel: ObservableObject {
-    @Published private(set) var presets: [PluginPreset] = []
-    @Published private(set) var total = 0
-    @Published private(set) var nextCursor: String?
-    @Published private(set) var loading = false
-    @Published private(set) var error: String?
+public final class PluginPresetCatalogModel: ObservableObject {
+    @Published public private(set) var presets: [PluginPreset] = []
+    @Published public private(set) var total = 0
+    @Published public private(set) var nextCursor: String?
+    @Published public private(set) var loading = false
+    @Published public private(set) var error: String?
     private var generation = UUID()
     private var currentQuery = ""
 
-    func load(model: SourceSettingsModel, plugin: PluginDescriptor, query: String, more: Bool = false) async {
+    public init() {}
+
+    public func load(model: SourceSettingsModel, plugin: PluginDescriptor, query: String, more: Bool = false) async {
         if more && (loading || nextCursor == nil || currentQuery != query) { return }
         let current = UUID(); generation = current
         let cursor = more ? nextCursor : nil
@@ -35,7 +38,7 @@ final class PluginPresetCatalogModel: ObservableObject {
             if case APIError.response(409, _) = error { nextCursor = nil }
         }
     }
-    static func message(_ error: Error) -> String {
+    public static func message(_ error: Error) -> String {
         switch error {
         case APIError.response(409, _): return "来源目录已更新，请重新加载"
         case APIError.response(403, _): return "服务器未开放此路由，请联系运营者"

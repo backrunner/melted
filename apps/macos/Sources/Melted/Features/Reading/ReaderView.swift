@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MeltedFeatures
+import MeltedClientState
 import AppKit
 import SwiftUI
 import MeltedCore

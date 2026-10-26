@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
-import SwiftUI
+import Combine
 import MeltedCore
 
 @MainActor
-final class ServerSettingsModel: ObservableObject {
-    let section: ServerSettingsSection
+public final class ServerSettingsModel: ObservableObject {
+    public let section: ServerSettingsSection
     private let client: any ServerSettingsClient
-    @Published var values: PluginConfiguration = [:]
-    @Published private(set) var state: ServerSettingsState?
-    @Published private(set) var loading = false
-    @Published private(set) var saving = false
-    @Published private(set) var error: String?
-    @Published private(set) var conflict = false
-    @Published private(set) var comparison: PluginConfiguration?
-    @Published private(set) var processing: ServerProcessingStatus?
-    @Published private(set) var performing = false
+    @Published public var values: PluginConfiguration = [:]
+    @Published public private(set) var state: ServerSettingsState?
+    @Published public private(set) var loading = false
+    @Published public private(set) var saving = false
+    @Published public private(set) var error: String?
+    @Published public private(set) var conflict = false
+    @Published public private(set) var comparison: PluginConfiguration?
+    @Published public private(set) var processing: ServerProcessingStatus?
+    @Published public private(set) var performing = false
     private var workflowError = false
     private var actionRequestID = UUID().uuidString
     private var actionIdentity: String?
@@ -24,12 +24,12 @@ final class ServerSettingsModel: ObservableObject {
     private var requestID = UUID().uuidString
     private var requestValues: PluginConfiguration?
     private var requestVersion: Int?
-    init(client: any ServerSettingsClient, section: ServerSettingsSection) {
+    public init(client: any ServerSettingsClient, section: ServerSettingsSection) {
         self.client = client; self.section = section
     }
-    var dirty: Bool { state.map { values != $0.values } ?? false }
-    var validation: String? { section.form.error(in: values) }
-    func load() async {
+    public var dirty: Bool { state.map { values != $0.values } ?? false }
+    public var validation: String? { section.form.error(in: values) }
+    public func load() async {
         guard !loading, !saving, !performing else { return }
         let current = UUID(); generation = current
         loading = true; error = nil; workflowError = false
@@ -51,7 +51,7 @@ final class ServerSettingsModel: ObservableObject {
         } catch is CancellationError {} catch { if generation == current { self.error = Self.message(error) } }
     }
     /// Fetch a new base revision without dropping the user's unsaved text.
-    func refreshBase() async {
+    public func refreshBase() async {
         guard !loading, !saving, conflict else { return }
         loading = true; error = nil; workflowError = false
         defer { loading = false }
@@ -66,7 +66,7 @@ final class ServerSettingsModel: ObservableObject {
             state = next; comparison = next.values; conflict = false; requestValues = nil; requestVersion = nil
         } catch is CancellationError {} catch { self.error = Self.message(error) }
     }
-    func save() async {
+    public func save() async {
         guard !saving, !loading, !performing, !conflict, let state, dirty, validation == nil else { return }
         let submitted = values, current = generation
         if requestValues != submitted || requestVersion != state.version {
@@ -88,7 +88,7 @@ final class ServerSettingsModel: ObservableObject {
             self.error = Self.message(error)
         }
     }
-    func pollWorkflow() async {
+    public func pollWorkflow() async {
         guard !loading, !saving, !performing, let state, section.workflow != nil, let workflowClient = client as? any ServerSettingsWorkflowClient else { return }
         let current = generation
         do {
@@ -102,7 +102,7 @@ final class ServerSettingsModel: ObservableObject {
             self.error = Self.message(error); workflowError = true
         }
     }
-    func perform(_ action: ServerSettingsWorkflow.Action) async {
+    public func perform(_ action: ServerSettingsWorkflow.Action) async {
         guard !loading, !saving, !performing, !dirty, !conflict, let state, state.version > 0,
               let processing, action.enabledPhases.contains(processing.phase), let workflowClient = client as? any ServerSettingsWorkflowClient else { return }
         let identity = "\(state.version):\(section.workflow?.fingerprint ?? ""):\(action.id)"
@@ -118,7 +118,7 @@ final class ServerSettingsModel: ObservableObject {
             self.error = Self.message(error)
         }
     }
-    static func message(_ error: Error) -> String {
+    public static func message(_ error: Error) -> String {
         if let network = error as? URLError {
             return network.code == .timedOut ? "连接服务器超时，请稍后重试" : "无法连接服务器，请检查网络后重试"
         }

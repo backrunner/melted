@@ -11,6 +11,7 @@ struct ReadingMetadata: View {
     let termName: (String?) -> String
     @Binding var evidenceOpen: Bool
     let openSource: (URL) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var scheme
     private var palette: MeltedPalette { MeltedPalette(scheme) }
 
@@ -38,10 +39,25 @@ struct ReadingMetadata: View {
         .padding(.top, MeltedReading.sectionSpacing)
     }
 
-    private func row<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    @ViewBuilder private func row<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        #if os(iOS)
+        if dynamicTypeSize.isAccessibilitySize {
+            GridRow {
+                VStack(alignment: .leading, spacing: MeltedReading.headingBodySpacing) {
+                    Text(title).meltedFont(.metadata, weight: .medium).foregroundStyle(palette.secondary)
+                    content()
+                }.gridCellColumns(2)
+            }
+        } else { standardRow(title, content: content) }
+        #else
+        standardRow(title, content: content)
+        #endif
+    }
+
+    private func standardRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         GridRow {
             Text(title)
-                .font(.system(size: MeltedType.metadata, weight: .medium))
+                .meltedFont(.metadata, weight: .medium)
                 .foregroundStyle(palette.secondary.opacity(0.8))
                 .gridColumnAlignment(.leading)
             content()
@@ -51,7 +67,7 @@ struct ReadingMetadata: View {
 
     private func value(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: MeltedType.metadata))
+            .meltedFont(.metadata)
             .foregroundStyle(palette.secondary)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)

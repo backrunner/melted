@@ -6,7 +6,7 @@ import MeltedDesignSystem
 
 import MeltedRendering
 
-struct ReadingDocumentView: View {
+public struct ReadingDocumentView: View {
     let item: Briefing
     let compact: Bool
     let scale: Double
@@ -15,15 +15,36 @@ struct ReadingDocumentView: View {
     let toggleSaved: () -> Void
     let openSource: (URL) -> Void
     @State private var evidenceOpen = false
-    var body: some View {
+    public init(item: Briefing, compact: Bool, scale: Double, mutating: Bool,
+                termName: @escaping (String?) -> String, toggleSaved: @escaping () -> Void,
+                openSource: @escaping (URL) -> Void) {
+        self.item = item; self.compact = compact; self.scale = scale; self.mutating = mutating
+        self.termName = termName; self.toggleSaved = toggleSaved; self.openSource = openSource
+    }
+    private var inset: CGFloat {
+        #if os(iOS)
+        MeltedMobileLayout.contentInset
+        #else
+        compact ? MeltedReading.compactInset : MeltedReading.contentInset
+        #endif
+    }
+    @ScaledMetric(relativeTo: .body) private var readingSize = MeltedType.reading
+    private var bodyScale: Double {
+        #if os(iOS)
+        scale * readingSize / MeltedType.reading
+        #else
+        scale
+        #endif
+    }
+    public var body: some View {
         ScrollViewReader { proxy in
             MeltedScrollView {
                 VStack(alignment: .leading, spacing: MeltedReading.sectionSpacing) {
                     ReadingHeader(item: item, scale: scale, mutating: mutating, toggleSaved: toggleSaved).id("reading-top")
-                    ReadingMarkdown(item.markdown, scale: scale)
+                    ReadingMarkdown(item.markdown, scale: bodyScale)
                     ReadingMetadata(item: item, termName: termName, evidenceOpen: $evidenceOpen, openSource: openSource)
                 }
-                .padding(compact ? MeltedReading.compactInset : MeltedReading.contentInset)
+                .padding(inset)
                 .frame(maxWidth: MeltedLayout.readingMaximum, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .top)
             }

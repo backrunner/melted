@@ -28,7 +28,11 @@ public struct MeltedDisclosureToggle<Label: View>: View {
                     .accessibilityHidden(true)
                 label
             }
+            #if os(iOS)
+            .frame(minHeight: MeltedMobileLayout.minimumTouchTarget)
+            #else
             .frame(minHeight: MeltedNoticeMetrics.disclosureHeight)
+            #endif
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

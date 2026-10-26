@@ -105,9 +105,11 @@ public actor APIClient {
         return try accept(next)
     }
     private func accept(_ next: Session) throws -> String {
+        try Task.checkCancellation()
         try credentials.save(next, server: serverID); session = next; return next.accountId
     }
-    /// Current commit sequence, used as the starting point for later change polls.
+    /// A committed boundary captured before initial loading. If history spans
+    /// multiple pages, later polls replay the remainder rather than skipping events.
     public func syncAnchor() async throws -> Int {
         try await syncChanges(after: 0).nextCursor
     }

@@ -9,7 +9,8 @@ public struct MeltedBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var seed = Double.random(in: 0...1000)
-    public init() {}
+    private let safeAreaTop: CGFloat
+    public init(safeAreaTop: CGFloat = 0) { self.safeAreaTop = safeAreaTop }
 
     public var body: some View {
         let tint = MeltedPalette(scheme).accent
@@ -24,7 +25,7 @@ public struct MeltedBackdrop: View {
             // Falling drops move fast, so the liquid follows the display refresh rate.
             TimelineView(.animation(paused: reduceMotion)) { timeline in
                 let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-                Canvas { context, size in Self.melt(&context, size: size, t: t, tint: tint, still: reduceMotion, seed: seed) }
+                Canvas { context, size in Self.melt(&context, size: size, t: t, tint: tint, still: reduceMotion, seed: seed, safeAreaTop: safeAreaTop) }
                     .opacity(dark ? 0.12 : 0.10)
             }
         }
@@ -74,12 +75,16 @@ public struct MeltedBackdrop: View {
         (0.86, 0.010, 0.08, 10.8, 8.8),
     ]
 
-    private static func melt(_ context: inout GraphicsContext, size: CGSize, t: Double, tint: Color, still: Bool, seed: Double) {
+    private static func melt(_ context: inout GraphicsContext, size: CGSize, t: Double, tint: Color, still: Bool, seed: Double, safeAreaTop: CGFloat) {
         let w = size.width, h = size.height
         let unit = min(w, 1100)
+        #if os(iOS)
+        let gutter = max(MeltedMobileLayout.connectionDripGutter, (w - MeltedConnection.contentMaximum) / 2 - 24)
+        #else
         let gutter = max(36, (w - MeltedConnection.contentMaximum) / 2 - 24)
+        #endif
         func ceiling(_ x: Double) -> Double {
-            MeltedConnectionLayout.ceilingDepth(height: h) + MeltedConnection.waveAmplitude * sin(x / w * .pi * 5 + t * 0.22)
+            MeltedConnectionLayout.ceilingDepth(height: h, safeAreaTop: safeAreaTop) + MeltedConnection.waveAmplitude * sin(x / w * .pi * 5 + t * 0.22)
         }
         func surface(_ x: Double) -> Double {
             h - MeltedConnectionLayout.poolDepth(height: h) + MeltedConnection.waveAmplitude * sin(x / w * .pi * 4 + t * 0.28)

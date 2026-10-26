@@ -8,12 +8,20 @@ struct ReadingMedia: View {
     let scale: CGFloat
     @Environment(\.colorScheme) private var scheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var image: CGImage?
     @State private var active = false
     @State private var loading = false
     @State private var failed = false
     @State private var attempt = 0
     @State private var width: CGFloat = 0
+    private var actionHeight: CGFloat {
+        #if os(iOS)
+        MeltedMobileLayout.minimumTouchTarget
+        #else
+        MeltedMedia.actionHeight
+        #endif
+    }
     private var palette: MeltedPalette { MeltedPalette(scheme) }
 
     var body: some View {
@@ -52,6 +60,11 @@ struct ReadingMedia: View {
             }
         }
         .onDisappear { active = false; image = nil; loading = false; failed = false }
+        #if os(iOS)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { active = false; image = nil; loading = false; failed = false }
+        }
+        #endif
     }
 
     private var placeholder: some View {
@@ -91,24 +104,27 @@ struct ReadingMedia: View {
             HStack(spacing: 8) {
                 if loading { ProgressView().controlSize(.small) }
                 Text(loading ? "正在加载…" : failed ? "重新加载" : media.kind == .image ? "加载图片" : "加载播放器")
-            }.frame(minHeight: MeltedMedia.actionHeight)
+            }.frame(minHeight: actionHeight)
         }
         .buttonStyle(MeltedSecondaryButtonStyle()).disabled(loading)
     }
     private var sourceButton: some View {
-        Button("在浏览器中打开") { openURL(media.sourceURL) }
+        Button { openURL(media.sourceURL) } label: {
+            Text("在浏览器中打开").frame(minHeight: actionHeight).contentShape(Rectangle())
+        }
             .buttonStyle(.plain).foregroundStyle(palette.accent)
             .font(.system(size: MeltedType.control * scale))
-            .frame(minHeight: MeltedMedia.actionHeight)
     }
     private var actions: some View {
         HStack(spacing: MeltedMedia.contentGap) {
             if loading { ProgressView().controlSize(.small).accessibilityLabel("正在加载播放器") }
             sourceButton
-            Button(media.kind == .image ? "收起图片" : "关闭播放器") { active = false; image = nil; loading = false; failed = false }
+            Button { active = false; image = nil; loading = false; failed = false } label: {
+                Text(media.kind == .image ? "收起图片" : "关闭播放器")
+                    .frame(minHeight: actionHeight).contentShape(Rectangle())
+            }
                 .buttonStyle(.plain).foregroundStyle(palette.accent)
                 .font(.system(size: MeltedType.control * scale))
-                .frame(minHeight: MeltedMedia.actionHeight)
         }
     }
 }

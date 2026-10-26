@@ -45,7 +45,7 @@ public struct ContentRowView: View {
         VStack(alignment: .leading, spacing: 10) {
             // Title - bold and prominent
             Text(item.title)
-                .font(.system(size: 14, weight: item.state.read ? .medium : .bold))
+                .modifier(RowFont(role: .section, desktopSize: 14, weight: item.state.read ? .medium : .bold))
                 .foregroundStyle(palette.text)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -53,7 +53,7 @@ public struct ContentRowView: View {
             // Rich summary preview - feed style
             if !item.summary.isEmpty {
                 Text(item.summary)
-                    .font(.system(size: 12.5))
+                    .modifier(RowFont(role: .control, desktopSize: 12.5))
                     .foregroundStyle(palette.secondary)
                     .lineLimit(4)
                     .lineSpacing(2.5)
@@ -83,7 +83,7 @@ public struct ContentRowView: View {
                     }
 
                     Text(item.updatedAt, format: timeFormat)
-                        .font(.system(size: 11.5))
+                        .modifier(RowFont(role: .metadata, desktopSize: 11.5))
                         .foregroundStyle(palette.secondary)
                         .monospacedDigit()
                 }
@@ -129,5 +129,18 @@ public struct ContentRowView: View {
             // 更早显示年月日
             return .dateTime.year().month().day()
         }
+    }
+}
+
+private struct RowFont: ViewModifier {
+    let role: MeltedTextRole
+    let desktopSize: CGFloat
+    var weight: Font.Weight = .regular
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content.meltedFont(role, weight: weight)
+        #else
+        content.font(.system(size: desktopSize, weight: weight))
+        #endif
     }
 }

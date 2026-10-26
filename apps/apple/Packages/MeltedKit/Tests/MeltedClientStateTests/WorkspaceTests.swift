@@ -3,16 +3,21 @@
 import Foundation
 import Testing
 import MeltedCore
-@testable import Melted
+@testable import MeltedClientState
 
 /// Failures the stub can raise, chosen by test so no non-Sendable error crosses the actor.
-enum StubFailure { case cannotConnect, sessionExpired }
+enum StubFailure { case cannotConnect, sessionExpired, invalidCredentials, conflict, cursorExpired, missing }
 
-private actor WorkspaceStub: WorkspaceClient {
+actor WorkspaceStub: WorkspaceClient {
     var restores = 0
     var logins = 0
     var changedIDs: [String] = []
+    var credentialFailure: StubFailure?
+    func failCredentials(_ failure: StubFailure?) { credentialFailure = failure }
     var credentialLogins = 0
+    var browserState: String?
+    var browserVerifier: String?
+    var browserExchanges = 0
     /// When set, discovery and list calls fail instead of returning data.
     var discoverFailure: StubFailure?
     var listFailure: StubFailure?
@@ -20,7 +25,21 @@ private actor WorkspaceStub: WorkspaceClient {
     var syncPages: [Int: SyncPage] = [:]
     var syncRequests: [Int] = []
     var syncFailure: StubFailure?
-    var items: [Briefing] = []
+    var items: [Briefing]?
+    var pageSize = 50
+    var listDelay: Duration = .zero
+    var detailDelay: Duration = .zero
+    var stateDelay: Duration = .zero
+    var listCalls = 0
+    var stateFailure: StubFailure?
+    var expiredPage = false
+    var missingIDs = Set<String>()
+    func configure(pageSize: Int = 50, listDelay: Duration = .zero, detailDelay: Duration = .zero, stateDelay: Duration = .zero) {
+        self.pageSize = pageSize; self.listDelay = listDelay; self.detailDelay = detailDelay; self.stateDelay = stateDelay
+    }
+    func failState(_ failure: StubFailure?) { stateFailure = failure }
+    func expirePage() { expiredPage = true }
+    func missing(_ ids: Set<String>) { missingIDs = ids }
     func failDiscovery(_ failure: StubFailure?) { discoverFailure = failure }
     func failListing(_ failure: StubFailure?) { listFailure = failure }
     func serve(_ page: SyncPage) { syncPage = page }
@@ -63,17 +82,36 @@ private actor WorkspaceStub: WorkspaceClient {
     }
     func credentialLogin(_ credential: LoginCredential) async throws -> String {
         credentialLogins += 1
+        if let credentialFailure { throw Self.error(credentialFailure) }
         try await Task.sleep(for: .milliseconds(50))
         return "managed-account"
     }
-    func browserStart(state: String, verifier: String) throws -> URL { throw APIError.incompatible }
-    func browserExchange(callback: URL, state: String, verifier: String) throws -> String { throw APIError.incompatible }
+    func browserStart(state: String, verifier: String) throws -> URL {
+        browserState = state; browserVerifier = verifier
+        return URL(string: "https://example.invalid/authorize")!
+    }
+    func browserExchange(callback: URL, state: String, verifier: String) throws -> String {
+        guard state == browserState, verifier == browserVerifier,
+              callback.scheme == "melted" else { throw APIError.incompatible }
+        browserExchanges += 1
+        return "browser-account"
+    }
     func taxonomy() -> [Term] { [] }
-    func list(_ filter: FilterSelection, cursor: String?) throws -> BriefingPage {
+    func list(_ filter: FilterSelection, cursor: String?) async throws -> BriefingPage {
+        listCalls += 1
         if let listFailure { throw Self.error(listFailure) }
+        if cursor != nil && expiredPage { expiredPage = false; throw APIError.response(410, "cursor_expired") }
+        let values = (items ?? [item]).filter {
+            !$0.state.hidden && !missingIDs.contains($0.id) && (filter.view != "unread" || !$0.state.read)
+                && (filter.view != "saved" || $0.state.saved)
+                && (filter.q.isEmpty || ($0.title + $0.summary + $0.markdown).contains(filter.q))
+        }
+        let start = Int(cursor ?? "0") ?? 0, end = min(values.count, start + pageSize)
         var page = try Wire.decoder().decode(BriefingPage.self, from: Data(#"{"items":[],"query_hash":"test","total":1}"#.utf8))
-        page.items = items.isEmpty ? [item] : items
-        page.total = page.items.count
+        page.items = start < values.count ? Array(values[start..<end]) : []
+        page.total = values.count; page.nextCursor = end < values.count ? String(end) : nil
+        let delay = listDelay
+        if delay != .zero { try await Task.sleep(for: delay) }
         return page
     }
     func syncAnchor() throws -> Int { syncPage?.nextCursor ?? 0 }
@@ -88,11 +126,22 @@ private actor WorkspaceStub: WorkspaceClient {
         switch failure {
         case .cannotConnect: URLError(.cannotConnectToHost)
         case .sessionExpired: APIError.response(401, "unauthorized")
+        case .invalidCredentials: APIError.response(401, "invalid_credentials")
+        case .conflict: APIError.response(409, "conflict")
+        case .cursorExpired: APIError.response(410, "cursor_expired")
+        case .missing: APIError.response(404, "not_found")
         }
     }
-    func detail(_ id: String) -> Briefing { var result = item; result.id = id; return result }
-    func setState(_ id: String, state: ReadingState, mutationID: String) -> ReadingState {
+    func detail(_ id: String) async throws -> Briefing {
+        if missingIDs.contains(id) { throw APIError.response(404, "not_found") }
+        var result = items?.first { $0.id == id } ?? item; result.id = id
+        if detailDelay != .zero { try await Task.sleep(for: detailDelay) }
+        return result
+    }
+    func setState(_ id: String, state: ReadingState, mutationID: String) async throws -> ReadingState {
         changedIDs.append(id)
+        if stateDelay != .zero { try await Task.sleep(for: stateDelay) }
+        if let stateFailure { throw Self.error(stateFailure) }
         var result = state; result.version += 1
         return result
     }
@@ -107,7 +156,7 @@ private actor WorkspaceStub: WorkspaceClient {
     defaults.set("test", forKey: "serverID")
     defaults.set("1", forKey: "manifestVersion")
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     async let first: Void = model.bootstrap()
     async let second: Void = model.bootstrap()
     _ = await (first, second)
@@ -121,7 +170,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     model.acceptedServer = true
     async let first: Void = model.login()
@@ -135,7 +184,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     var open = stub.item; open.id = "open"; open.state.saved = false
     var clicked = open; clicked.id = "clicked"
@@ -154,7 +203,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     model.selectedID = "first"
     let selection = Task { await model.select() }
@@ -170,7 +219,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["key","password","api_key"],"preferred":"password","key_algorithm":"P-256"}"#)
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     #expect(model.authenticationMethod == .password)
     let credential = LoginCredential.password(username: "alice", password: "never-persist-me")
@@ -203,7 +252,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["future_method"]}"#)
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     model.acceptedServer = true
     await model.login()
@@ -218,7 +267,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true
     await model.login()
     var known = stub.item; known.id = "known"
@@ -255,7 +304,7 @@ private actor WorkspaceStub: WorkspaceClient {
         defer { defaults.removePersistentDomain(forName: suite) }
         let stub = try WorkspaceStub()
         await stub.failDiscovery(stubFailure)
-        let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+        let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
         await model.discover()
         let failure = try #require(model.failure)
         #expect(failure.kind == expectation)
@@ -270,7 +319,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     let opened = stub.item
     model.selectedID = opened.id; model.detail = opened
@@ -279,13 +328,13 @@ private actor WorkspaceStub: WorkspaceClient {
     var delayed = opened; delayed.id = "delayed"
     delayed.updatedAt = .now.addingTimeInterval(-86400)
     var unrelated = opened; unrelated.id = "not-in-change-log"
-    await stub.serveItems([delayed, unrelated])
+    await stub.serveItems([delayed, unrelated, opened, tail])
     await stub.serve(SyncPage(changes: [SyncChange(sequence: 9, entityId: delayed.id, kind: "upsert")], nextCursor: 9, hasMore: false))
     await model.pollSync()
     #expect(model.isArrived(delayed.id))
     #expect(!model.isArrived(unrelated.id))
     #expect(model.items.contains { $0.id == tail.id })
-    #expect(model.nextCursor == "keep-pagination")
+    #expect(model.nextCursor == nil) // A fresh snapshot replaces the obsolete cursor.
     #expect(model.selectedID == opened.id && model.detail?.id == opened.id)
 }
 
@@ -294,7 +343,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     var fresh = stub.item; fresh.id = "fresh"
     await stub.serveItems([fresh])
@@ -316,7 +365,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     let known = stub.item
     var fresh = known; fresh.id = "fresh"
@@ -337,7 +386,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     await stub.failSync(.sessionExpired)
     await model.pollSync()
@@ -350,7 +399,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true
     await model.login()
     #expect(model.items.count == 1)
@@ -369,7 +418,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub()
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true
     await model.login()
     #expect(model.connected)
@@ -397,7 +446,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["password","api_key"],"preferred":"password"}"#)
-    let model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover()
     model.selectAuthenticationMethod(.apiKey)
     model.acceptedServer = true
@@ -416,7 +465,7 @@ private actor WorkspaceStub: WorkspaceClient {
     let suite = "melted-test-\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
-    let stub = try WorkspaceStub(), model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let stub = try WorkspaceStub(), model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     let opened = stub.item
     model.selectedID = opened.id; model.detail = opened
@@ -430,9 +479,133 @@ private actor WorkspaceStub: WorkspaceClient {
     let suite = "melted-test-\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
-    let stub = try WorkspaceStub(), model = WorkspaceModel(defaults: defaults, makeClient: { _ in stub })
+    let stub = try WorkspaceStub(), model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
     await model.discover(); model.acceptedServer = true; await model.login()
     let item = stub.item
     await stub.serve(SyncPage(changes: [SyncChange(sequence: 1, entityId: item.id, kind: "delete"), SyncChange(sequence: 2, entityId: item.id, kind: "upsert")], nextCursor: 2, hasMore: false))
     await model.pollSync(); #expect(model.items.contains { $0.id == item.id }); #expect(model.arrivalSequences[item.id] == 2)
+}
+
+
+@MainActor private final class BrowserStub: BrowserAuthenticating {
+    var requests: [URL] = []
+    var cancellations = 0
+    var cancelled = false
+    func authenticate(_ url: URL) async throws -> URL {
+        if cancelled { throw CancellationError() }
+        requests.append(url)
+        return URL(string: "melted://auth/callback?code=fixture")!
+    }
+    func cancel() { cancellations += 1 }
+}
+
+@Test @MainActor func injectedBrowserKeepsPKCEExchangeInSharedState() async throws {
+    let suite = "melted-browser-\(UUID())"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["browser"],"browser_callback":"melted://auth/callback"}"#)
+    let browser = BrowserStub()
+    let model = WorkspaceModel(defaults: defaults, platform: .iOS, browserAuthentication: browser, makeClient: { _ in stub })
+    #expect(model.serverAddress.isEmpty)
+    model.serverAddress = "https://example.invalid"
+    await model.discover()
+    model.acceptedServer = true
+    await model.login()
+    #expect(model.connected)
+    #expect(model.identityStorage == "browser")
+    #expect(browser.requests.count == 1)
+    #expect(await stub.browserExchanges == 1)
+    #expect(await stub.logins == 0)
+    await model.logout()
+    #expect(!model.connected)
+    #expect(browser.cancellations == 1)
+}
+
+@Test @MainActor func foregroundResumePollsOnceAndInactiveLoginDoesNotStartPolling() async throws {
+    let suite = "melted-lifecycle-\(UUID())"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let stub = try WorkspaceStub()
+    let model = WorkspaceModel(defaults: defaults, platform: .iOS, makeClient: { _ in stub })
+    model.serverAddress = "https://example.invalid"
+    await model.setActive(false)
+    await model.discover(); model.acceptedServer = true; await model.login()
+    #expect(await stub.syncRequests.isEmpty)
+    await model.setActive(true)
+    #expect(await stub.syncRequests.count == 1)
+    await model.setActive(true)
+    #expect(await stub.syncRequests.count == 1)
+    await model.setActive(false)
+    await model.logout()
+    await model.setActive(true)
+    #expect(await stub.syncRequests.count == 1)
+}
+
+@Test @MainActor func cancelledLoginCannotPersistOrReopenAnAbandonedConnection() async throws {
+    let suite = "melted-cancel-\(UUID())", defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let stub = try WorkspaceStub(), model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
+    await model.discover(); model.acceptedServer = true
+    let login = Task { await model.login(localOnly: true) }
+    while await stub.logins == 0 { await Task.yield() }
+    model.cancelConnection(); model.resetConnection()
+    await login.value
+    #expect(!model.connected && !model.connecting)
+    #expect(model.discovery == nil && model.failure == nil)
+    #expect(defaults.string(forKey: "accountID") == nil)
+    #expect(model.identityStorage == "session")
+}
+
+@Test @MainActor func browserCancellationLeavesTheNegotiatedFormRetryable() async throws {
+    let suite = "melted-cancel-browser-\(UUID())", defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["browser"],"browser_callback":"melted://auth/callback"}"#)
+    let browser = BrowserStub(); browser.cancelled = true
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, browserAuthentication: browser, makeClient: { _ in stub })
+    await model.discover(); model.acceptedServer = true; await model.login()
+    #expect(!model.connected && !model.connecting && model.failure == nil)
+    #expect(model.authenticationMethod == .browser && model.acceptedServer)
+    #expect(await stub.browserExchanges == 0)
+    browser.cancelled = false; await model.login(); #expect(model.connected)
+    await model.logout()
+}
+
+@Test @MainActor func rejectedCredentialsKeepTrustAndPermitAnotherMethodWithoutSecretsInDefaults() async throws {
+    let suite = "melted-rejected-\(UUID())", defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let stub = try WorkspaceStub(auth: #"{"version":1,"methods":["password","api_key"],"preferred":"password"}"#)
+    let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
+    await model.discover(); model.acceptedServer = true; await stub.failCredentials(.invalidCredentials)
+    await model.login(credential: .password(username: "reader", password: "never-save-this"))
+    #expect(model.failure?.kind == .invalidCredentials && model.acceptedServer)
+    #expect(!model.connected && !model.connecting)
+    model.selectAuthenticationMethod(.apiKey); await stub.failCredentials(nil)
+    await model.login(credential: .apiKey("never-save-this"))
+    #expect(model.connected && model.identityStorage == "api_key")
+    #expect(!String(describing: defaults.persistentDomain(forName: suite)).contains("never-save-this"))
+    model.nextCursor = "old-page"; model.filter.q = "old-query"
+    await model.logout()
+    #expect(model.items.isEmpty && model.terms.isEmpty && model.detail == nil && model.selectedID == nil)
+    #expect(model.total == 0 && model.nextCursor == nil && model.filter == FilterSelection())
+}
+
+@Test @MainActor func changedServerOrManifestRequiresFreshTrustBeforeRestoring() async throws {
+    for (server, version) in [("other-server", "1"), ("test", "old-manifest")] {
+        let suite = "melted-trust-\(UUID())", defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("saved-account", forKey: "accountID")
+        defaults.set(server, forKey: "serverID")
+        defaults.set(version, forKey: "manifestVersion")
+        let stub = try WorkspaceStub()
+        let model = WorkspaceModel(defaults: defaults, platform: .macOS, makeClient: { _ in stub })
+        await model.bootstrap()
+        #expect(!model.connected && !model.acceptedServer && !model.connecting)
+        #expect(model.discovery != nil && model.manifest != nil)
+        #expect(await stub.restores == 0)
+        model.acceptedServer = true; await model.login()
+        #expect(model.connected)
+        #expect(defaults.string(forKey: "serverID") == "test")
+        #expect(defaults.string(forKey: "manifestVersion") == "1")
+        await model.logout()
+    }
 }

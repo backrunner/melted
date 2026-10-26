@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MeltedClientState
 import SwiftUI
 import MeltedCore
 import MeltedDesignSystem
@@ -118,8 +119,8 @@ struct ContentListView: View {
     }
 
     /// Opaque and full-width so rows never show through around or behind it while pinned.
-    private func sectionHeader(_ section: TimeSection) -> some View {
-        Text(section.title)
+    private func sectionHeader(_ section: BriefingTimeSection) -> some View {
+        Text(section.rawValue)
             .font(.system(size: MeltedType.metadata, weight: .semibold))
             .foregroundStyle(palette.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,42 +136,8 @@ struct ContentListView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private enum TimeSection: String, CaseIterable {
-        case today = "今日"
-        case yesterday = "昨日"
-        case thisWeek = "本周"
-        case earlier = "更早"
-
-        var title: String { rawValue }
-    }
-
-    private struct GroupedItems {
-        let section: TimeSection
-        let items: [Briefing]
-    }
-
-    private var groupedItems: [GroupedItems] {
-        let calendar = Calendar.current
-        var groups: [TimeSection: [Briefing]] = [:]
-
-        for item in model.items {
-            let section: TimeSection
-            if calendar.isDateInToday(item.updatedAt) {
-                section = .today
-            } else if calendar.isDateInYesterday(item.updatedAt) {
-                section = .yesterday
-            } else if calendar.isDate(item.updatedAt, equalTo: .now, toGranularity: .weekOfYear) {
-                section = .thisWeek
-            } else {
-                section = .earlier
-            }
-            groups[section, default: []].append(item)
-        }
-
-        return TimeSection.allCases.compactMap { section in
-            guard let items = groups[section], !items.isEmpty else { return nil }
-            return GroupedItems(section: section, items: items)
-        }
+    private var groupedItems: [(section: BriefingTimeSection, items: [Briefing])] {
+        BriefingTimeSection.groups(model.items)
     }
 
 }

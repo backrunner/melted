@@ -20,19 +20,20 @@ struct ReadingEvidence: View {
                 // The header already shows a status that needs attention; don't repeat it here.
                 if !item.requiresEvidenceNotice {
                     Text(item.evidenceLabel)
-                        .font(.system(size: MeltedType.metadata))
+                        .meltedFont(.metadata)
                         .foregroundStyle(palette.secondary)
                 }
                 if !item.evidence.isEmpty {
                     MeltedDisclosureToggle(isExpanded: $evidenceOpen) {
                         Text("\(item.evidence.count) 个来源")
-                            .font(.system(size: MeltedType.metadata, weight: .medium))
+                            .meltedFont(.metadata, weight: .medium)
                             .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] }
                     }
+                    .accessibilityIdentifier("reader-sources")
                     .accessibilityLabel(evidenceOpen ? "收起来源" : "展开 \(item.evidence.count) 个来源")
                 } else if item.requiresEvidenceNotice {
                     Text("暂无来源")
-                        .font(.system(size: MeltedType.metadata))
+                        .meltedFont(.metadata)
                         .foregroundStyle(palette.secondary)
                 }
             }
@@ -51,7 +52,7 @@ struct ReadingEvidence: View {
     private func source(_ number: Int, _ evidence: Evidence) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(number)")
-                .font(.system(size: MeltedType.metadata, weight: .medium))
+                .meltedFont(.metadata, weight: .medium)
                 .monospacedDigit()
                 .foregroundStyle(palette.secondary.opacity(0.7))
                 .frame(width: 14, alignment: .trailing)
@@ -60,6 +61,10 @@ struct ReadingEvidence: View {
                 if let url = SafeLinks.url(evidence.url) {
                     Button { openSource(url) } label: {
                         Text(evidence.title).underline(true, color: palette.accent.opacity(0.35))
+                            #if os(iOS)
+                            .frame(minHeight: MeltedMobileLayout.minimumTouchTarget, alignment: .leading)
+                            .contentShape(Rectangle())
+                            #endif
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(palette.accent)
@@ -73,7 +78,7 @@ struct ReadingEvidence: View {
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.system(size: MeltedType.metadata))
+            .meltedFont(.metadata)
         }
     }
 }

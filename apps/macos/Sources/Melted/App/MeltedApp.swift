@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MeltedClientState
 import AppKit
 import SwiftUI
 import MeltedDesignSystem
 
 @main
 struct MeltedApp: App {
-    @StateObject private var model = WorkspaceModel()
+    @StateObject private var model = WorkspaceModel(platform: .macOS, browserAuthentication: BrowserAuthentication())
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("readingScale") private var readingScale = 1.0
     var body: some Scene {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Melted contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MeltedClientState
 import SwiftUI
 import MeltedCore
 import MeltedDesignSystem
@@ -49,7 +50,7 @@ struct AccountSettings: View {
         case "password": "账号密码"
         case "api_key": "API Key"
         case "browser": "浏览器登录"
-        case "local": "仅此 Mac"
+        case "local": model.platform.localIdentityTitle
         case "keychain": "可同步钥匙串"
         default: "本机会话"
         }

@@ -3,7 +3,7 @@
 import Foundation
 import Testing
 import MeltedCore
-@testable import Melted
+@testable import MeltedClientState
 
 private func credentialSection() throws -> ServerCredentialSection {
     var root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

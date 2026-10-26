@@ -3,7 +3,7 @@
 import Foundation
 import MeltedCore
 
-enum FailureSource: Equatable {
+public enum FailureSource: Equatable {
     case discovery
     case restore
     case login(AuthenticationMethod)
@@ -12,8 +12,9 @@ enum FailureSource: Equatable {
 
 /// A connection failure described for the reader first: what happened, what to do,
 /// and the raw status only if they open the detail.
-struct WorkspaceFailure: Equatable {
-    enum Kind: Equatable {
+public struct WorkspaceFailure: Equatable {
+    public enum Kind: Equatable {
+        case invalidCredentials
         case invalidAddress
         case cannotReach
         case offline
@@ -27,12 +28,13 @@ struct WorkspaceFailure: Equatable {
         case unexpected
     }
 
-    let kind: Kind
-    let technical: String?
-    let source: FailureSource
+    public let kind: Kind
+    public let technical: String?
+    public let source: FailureSource
 
-    var message: String {
+    public var message: String {
         switch kind {
+        case .invalidCredentials: "账号、密码或 API Key 不正确"
         case .invalidAddress: "服务器地址无法使用"
         case .cannotReach: "无法连接到服务器"
         case .offline: "当前没有网络连接"
@@ -47,10 +49,12 @@ struct WorkspaceFailure: Equatable {
         }
     }
 
-    var guidance: String {
+    public var guidance: String {
         switch kind {
+        case .invalidCredentials:
+            "检查输入后重试"
         case .invalidAddress:
-            "使用 HTTPS 地址；本机可用 http://127.0.0.1:8421"
+            WorkspacePlatform.current.addressGuidance
         case .cannotReach:
             "检查地址、端口、证书和服务器运行状态"
         case .offline:
@@ -75,21 +79,21 @@ struct WorkspaceFailure: Equatable {
     }
 
     /// Which controls make sense right now, so the user is never left without a way forward.
-    var offersRetry: Bool {
+    public var offersRetry: Bool {
         switch kind {
         case .cannotReach, .offline, .busy, .unexpected, .sessionExpired: true
         default: false
         }
     }
 
-    var offersReverify: Bool {
+    public var offersReverify: Bool {
         switch kind {
         case .incompatible, .authMethodUnavailable, .registrationClosed: true
         default: false
         }
     }
 
-    var offersChangeServer: Bool {
+    public var offersChangeServer: Bool {
         switch source {
         case .discovery, .restore: true
         default: false

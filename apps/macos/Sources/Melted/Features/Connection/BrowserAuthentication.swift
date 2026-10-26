@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import AuthenticationServices
+import MeltedClientState
 
 @MainActor
-final class BrowserAuthentication: NSObject, ASWebAuthenticationPresentationContextProviding {
+final class BrowserAuthentication: NSObject, BrowserAuthenticating, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
+    func cancel() { session?.cancel(); session = nil }
     func authenticate(_ url: URL) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
             let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "melted") { url, error in

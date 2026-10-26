@@ -3,7 +3,7 @@
 import Foundation
 import Testing
 import MeltedCore
-@testable import Melted
+@testable import MeltedClientState
 
 private func remoteCatalog(processing: Bool = false) throws -> ServerSettingsCatalog {
     var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

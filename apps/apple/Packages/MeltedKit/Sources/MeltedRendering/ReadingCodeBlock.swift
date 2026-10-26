@@ -13,6 +13,7 @@ struct ReadingCodeBlock: View {
     let info: String?
     let scale: CGFloat
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var highlighted: AttributedString?
     @State private var highlightedRequest: Request?
     @State private var copied = false
@@ -26,6 +27,31 @@ struct ReadingCodeBlock: View {
     private var request: Request {
         .init(source: CodeBlockPresentation.text(source), language: CodeHighlighting.language(info), dark: scheme == .dark)
     }
+    private var copyHeight: CGFloat {
+        #if os(iOS)
+        MeltedMobileLayout.minimumTouchTarget
+        #else
+        28
+        #endif
+    }
+    @ScaledMetric(relativeTo: .caption) private var mobileLabelSize = MeltedCode.labelSize
+    private var labelSize: CGFloat {
+        #if os(iOS)
+        mobileLabelSize
+        #else
+        MeltedCode.labelSize
+        #endif
+    }
+    private var stacksToolbar: Bool {
+        #if os(iOS)
+        dynamicTypeSize.isAccessibilitySize
+        #else
+        false
+        #endif
+    }
+    private var toolbarLayout: AnyLayout {
+        stacksToolbar ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
+    }
     private var palette: MeltedPalette { MeltedPalette(scheme) }
     private var languageLabel: String {
         guard let language = request.language, language != "plaintext" else { return "代码" }
@@ -36,16 +62,18 @@ struct ReadingCodeBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            toolbarLayout {
                 Text(languageLabel)
-                    .font(.system(size: MeltedCode.labelSize, weight: .medium, design: .monospaced))
+                    .font(.system(size: labelSize, weight: .medium, design: .monospaced))
                     .foregroundStyle(palette.secondary)
-                    .lineLimit(1)
-                Spacer(minLength: 12)
+                    .lineLimit(stacksToolbar ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !stacksToolbar { Spacer(minLength: 12) }
                 Button(action: copy) {
                     Label(copied ? "已复制" : "复制", systemImage: copied ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: MeltedCode.labelSize, weight: .medium))
-                        .frame(minHeight: 28)
+                        .font(.system(size: labelSize, weight: .medium))
+                        .frame(minHeight: copyHeight)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
