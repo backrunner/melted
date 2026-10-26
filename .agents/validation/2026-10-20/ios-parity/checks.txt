@@ -1,0 +1,54 @@
+I0/I1 local verification; source HEAD 512d142 + working tree changes.
+Paths and counts below are summaries, full logs remain in /tmp.
+
+/tmp/melted-i01-baseline-tests.log
+Build complete! (0.80秒)
+✔ Test run with 28 tests in 0 suites passed after 0.750 seconds.
+
+/tmp/melted-i01-shared-final.log
+Build complete! (2.18秒)
+✔ Test run with 4 tests in 0 suites passed after 0.002 seconds.
+✔ Test run with 34 tests in 0 suites passed after 0.413 seconds.
+✔ Test run with 30 tests in 0 suites passed after 0.690 seconds.
+
+/tmp/melted-i01-mac-final-tests.log
+Build complete! (6.23秒)
+✔ Test run with 1 test in 0 suites passed after 0.005 seconds.
+
+/tmp/melted-i01-ios-verified.log
+✔ Test run with 31 tests in 0 suites passed after 5.425 seconds.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 15.311 (15.316) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 15.311 (15.317) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 15.311 (15.318) seconds
+** TEST SUCCEEDED **
+
+/tmp/melted-i01-final-ui-matrix.log
+	 Executed 3 tests, with 0 failures (0 unexpected) in 28.357 (28.363) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 28.357 (28.364) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 28.357 (28.365) seconds
+** TEST SUCCEEDED **
+
+/tmp/melted-i01-ios-build.log
+** BUILD SUCCEEDED **
+
+/tmp/melted-i01-ios-device.log
+** BUILD SUCCEEDED **
+
+/tmp/melted-i01-ios-release.log
+** BUILD SUCCEEDED **
+
+/tmp/melted-i01-mac-final-build.log
+Build complete! (1.52秒)
+
+ce04f6c2afeed4257a062e3f9a5fa28f6644fab8da4e794802064e52266eaa07  build/Melted.app/Contents/MacOS/Melted
+c16bdc83317eeb446aac10b3e8eb8fbb497153874e2074128762dba7f4558c3b  build/i01-baseline/Melted.app/Contents/MacOS/Melted
+d291d4b5b3b30e10de85c61ce647174ed362482adb7cdd3e3cfbf74f8cd079ef  build/ios/Build/Products/Debug-iphonesimulator/Melted.app/Melted
+57849f906b8d8a659a721b43e44a39818668dbd81f3822c9a8eee5fd895a17f9  build/ios/Build/Products/Release-iphoneos/Melted.app/Melted
+
+Token generation: PASS
+Brand generation: PASS
+Icon generation: PASS
+Python script tests: 6 PASS
+git diff --check: PASS
+Static design checks: PASS (82 Markdown files, 658 local links, 34 contrast pairs, minimum 4.71:1)
+Local provisioning inventory: no dedicated com.alkinum.melted iOS profile found; device build unsigned.

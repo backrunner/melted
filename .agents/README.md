@@ -1,6 +1,6 @@
 # Melted 项目设计
 
-更新：2026-10-17。当前基线为 **UI v1.1：暖纸白 / 暖炭灰的原生阅读器**。已依据现有 SwiftUI 组件、品牌位置和原生截图统一规范；已实现、目标、历史证据分开记录，具体范围见 [实施记录](14-implementation-status.md)。
+更新：2026-10-20。当前基线为 **UI v1.1：暖纸白 / 暖炭灰的原生阅读器**。已依据现有 SwiftUI 组件、品牌位置和原生截图统一规范；已实现、目标、历史证据分开记录，具体范围见 [实施记录](14-implementation-status.md)。手机端现进入[完整对齐实现计划](16-ios-implementation-plan.md)，I0/I1 工程与共享状态、I2 连接会话与导航已实施，见[当前验收](validation/2026-10-20/ios-session/README.md)。
 
 Melted 是个人信息工作台：服务端持续获取和处理信息，用户在原生应用或其他渠道收到经过整理、有证据边界的内容。首期实现 TypeScript 服务端和 Swift macOS 应用，后续加入 iOS。
 
@@ -8,7 +8,7 @@ Melted 是个人信息工作台：服务端持续获取和处理信息，用户�
 
 当前视觉与交互：连接表单标题上方显示 Melted wordmark，连接步骤短淡化；列表底栏左侧显示紧凑品牌，可在外观设置关闭整条底栏，工作台无顶部品牌条、无导航侧栏、隐藏可见“资讯”标题。原生 toolbar 提供全部/未读/收藏、有效条件摘要与最右设置；统一搜索通过菜单/⌘F 呈现原生 sheet，有效条件 chip 可重开面板。阅读详情使用轻量时间/收藏工具行、稳定正文、文末字段与按需展开来源；风险证据状态前置。设置目前开放外观、内容/来源与插件、账户、关于；插件表单由受限 DSL 驱动，其他页面是后续目标。v1.1 加入正式 App 图标、代码等宽排版、离线语法高亮与复制样式。详见 [UI 规范](11-ui-design-system.md)与[当前复核](13-design-review.md)。
 
-[视觉参考](design/reference.html)展示现有原生截图，[设计资源索引](design/README.md)解释 token、品牌和组件来源。iOS 共享设计语言但尚未实现；不以旧手机网页作为原生交付。
+[视觉参考](design/reference.html)展示现有原生截图，[设计资源索引](design/README.md)解释 token、品牌和组件来源。iOS 已有共享设计基础和可运行工程，共享阅读与同步已进入 I3，原生双端联调和完整设置尚待后续验收；不以旧手机网页作为原生交付。
 
 ## 阅读顺序
 
@@ -29,6 +29,7 @@ Melted 是个人信息工作台：服务端持续获取和处理信息，用户�
 | [13-design-review.md](13-design-review.md) | 当前源码核对、设计差异、原生/历史证据索引 |
 | [14-implementation-status.md](14-implementation-status.md) | 已实现能力、阶段状态、后续顺序及原生验证 |
 | [15-typescript-transition.md](15-typescript-transition.md) | TypeScript、双部署、身份与容器调试 |
+| [16-ios-implementation-plan.md](16-ios-implementation-plan.md) | iPhone 与桌面设计/功能完整对齐、共享模块、阶段工作包及验收 |
 
 [melted-guard](skills/melted-guard/SKILL.md) 是后续开发入口；[历史设计报告](design/history/2026-10-14-design-review.md)保留早期外观/状态探索；最新原生交互以 11 和带日期的运行验收为准，[tokens.json](design/tokens.json)保存自定义视觉数值。
 
@@ -49,3 +50,5 @@ Melted 是个人信息工作台：服务端持续获取和处理信息，用户�
 “建议”是本次设计选择，未经用户确认的产品取舍不能当作已批准实现。“目标”是待验证验收线；价格和容量示例是预算假设。外部事实在对应段落附一手来源，查阅日期为 2026-10-13 至 2026-10-14，发行前应再检查。
 
 当前已有 TypeScript 服务端、PostgreSQL 与 SQLite DO 数据层、共享契约与 Swift 原生 macOS 阅读链路；公开仓库与 GPL 材料已建立，M0–M5 的完整目标仍按实施记录逐项推进。每次任务重新检查实际文件与验证证据。
+
+- [iOS I3 阅读与同步验收](validation/2026-10-20/ios-reading/README.md)：共享阅读、分页/行操作、状态与恢复；双原生联调和实机边界单列。

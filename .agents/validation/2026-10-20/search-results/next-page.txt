@@ -1,0 +1,35 @@
+The following is a diff from the previous accessibility tree for Window: "" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
++			76 button (selected) Description: 打开内容：分页阅读 31：城市与日常, Value: 未读
++			77 button Description: 打开内容：分页阅读 32：城市与日常, Value: 未读
++			78 button Description: 打开内容：分页阅读 33：城市与日常, Value: 未读
++			79 button Description: 打开内容：分页阅读 34：城市与日常, Value: 未读
++			80 button Description: 打开内容：分页阅读 35：城市与日常, Value: 未读
++			81 button Description: 打开内容：分页阅读 36：城市与日常, Value: 未读
++			82 button Description: 打开内容：分页阅读 37：城市与日常, Value: 未读
++			83 button Description: 打开内容：分页阅读 38：城市与日常, Value: 未读
++			84 button Description: 打开内容：分页阅读 39：城市与日常, Value: 未读
++			85 button Description: 打开内容：分页阅读 40：城市与日常, Value: 未读
++			86 button Description: 打开内容：分页阅读 41：城市与日常, Value: 未读
++			87 button Description: 打开内容：分页阅读 42：城市与日常, Value: 未读
++			88 button Description: 打开内容：分页阅读 43：城市与日常, Value: 未读
++			89 button Description: 打开内容：分页阅读 44：城市与日常, Value: 未读
++			90 button Description: 打开内容：分页阅读 45：城市与日常, Value: 未读
++			91 button Description: 打开内容：分页阅读 46：城市与日常, Value: 未读
++			92 button Description: 打开内容：分页阅读 47：城市与日常, Value: 未读
++			93 button Description: 打开内容：分页阅读 48：城市与日常, Value: 未读
++			94 button Description: 打开内容：分页阅读 49：城市与日常, Value: 未读
++			95 button Description: 打开内容：分页阅读 50：城市与日常, Value: 未读
++			96 button Description: 打开内容：分页阅读 51：城市与日常, Value: 未读
++			97 button Description: 打开内容：分页阅读 52：城市与日常, Value: 未读
++			98 button Description: 打开内容：分页阅读 53：城市与日常, Value: 未读
++			99 button Description: 打开内容：分页阅读 54：城市与日常, Value: 未读
++			100 button Description: 打开内容：分页阅读 55：城市与日常, Value: 未读
++			101 button Description: 打开内容：分页阅读 56：城市与日常, Value: 未读
++			102 button Description: 打开内容：分页阅读 57：城市与日常, Value: 未读
++			103 button Description: 打开内容：分页阅读 58：城市与日常, Value: 未读
++			104 button Description: 打开内容：分页阅读 59：城市与日常, Value: 未读
++			105 button Description: 打开内容：分页阅读 60：城市与日常, Value: 未读
+~			34 scroll bar (settable, float) 0.4833778209172531
+~				35 value indicator (settable, float) 0.4833778209172531
+~		40 text 65 条结果，已显示 60 条
+The focused UI element is 16 search text field (settable) Description: 搜索与筛选, Value: 分页阅读, Placeholder: 搜索内容、分类、标签或关注主题

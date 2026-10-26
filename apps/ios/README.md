@@ -1,4 +1,4 @@
-# iOS 工程（I2）
+# iOS 工程（I1–I3 增量）
 
 原生 SwiftUI iPhone 工程，最低部署目标 iOS 17，Swift 6，scheme `Melted`。已接入服务器发现/信任确认、协商认证、Keychain 会话恢复/退出，以及根列表、阅读、搜索和基础设置导航。I3 已加入共享完整阅读、日期分组、分页、行操作、条件摘要及 state/upsert/delete 同步恢复。来源管理、偏好规则与设备验收按 [I4–I6](../../.agents/16-ios-implementation-plan.md)继续实现。
 

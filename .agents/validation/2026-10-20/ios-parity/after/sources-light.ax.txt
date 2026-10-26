@@ -1,0 +1,42 @@
+Window: "", App: Melted.
+0 sheet Secondary Actions: Raise
+	1 container
+		2 text 来源与插件
+		3 button Description: 刷新来源, ID: arrow.clockwise
+		4 menu button 添加来源
+		5 scroll area Secondary Actions: Scroll Up, Scroll Down
+			6 button Description: RSSHub, 0 个订阅, Value: 已展开
+			7 button Description: 添加 RSSHub 订阅, ID: plus
+			8 text 尚未添加订阅，可添加多个独立来源
+			9 button Description: RSS / Atom, 0 个订阅, Value: 已展开
+			10 button Description: 添加 RSS / Atom 订阅, ID: plus
+			11 text 尚未添加订阅，可添加多个独立来源
+			12 button Description: Bluesky, 0 个订阅, Value: 已展开
+			13 button Description: 添加 Bluesky 订阅, ID: plus
+			14 text 尚未添加订阅，可添加多个独立来源
+			15 button Description: Fediverse, 0 个订阅, Value: 已展开
+			16 button Description: 添加 Fediverse 订阅, ID: plus
+			17 text 尚未添加订阅，可添加多个独立来源
+			18 button Description: Nostr, 0 个订阅, Value: 已展开
+			19 button Description: 添加 Nostr 订阅, ID: plus
+			20 text 尚未添加订阅，可添加多个独立来源
+			21 button Description: DeepSeek Harness, 0 个采集任务, Value: 已展开
+			22 button (disabled) Description: 添加 DeepSeek Harness 订阅, ID: plus
+			23 text 尚未添加订阅，可添加多个独立来源
+			24 button Description: 服务器插件（6）, Value: 已收起
+			25 scroll bar (settable, float) 0
+				26 value indicator (settable, float) 0
+				27 increment arrow button
+				28 decrement arrow button
+				29 increment page button
+				30 decrement page button
+		31 text 0 个来源
+		32 button 完成
+33 menu bar
+	34 Melted
+	35 Edit
+	36 View
+	37 Window
+	38 Help
+
+The focused UI element is 0 sheet Secondary Actions: Raise

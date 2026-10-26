@@ -119,11 +119,11 @@ RSSHub 可连接运营者的 HTTPS 实例，或使用可选 Compose profile；ma
 | 已有基础 | 后续计划 |
 | --- | --- |
 | 双部署、认证协商、多用户隔离；RSSHub 采集与持久任务 | 上传/推送摄取、第三方插件执行 |
-| 查询 API、阅读与收藏状态 | 原生搜索入口修复；AI 整理、核验、偏好与记忆 |
+| 内容查询、原生搜索、阅读与收藏状态 | AI 整理与核验的真实质量验收、偏好学习与记忆 |
 | macOS 原生阅读器 | 正文磁盘缓存与完整离线同步 |
-| Swift 共享基础包 | iOS、可选 APNs 中继与发行准备 |
+| Swift 共享状态、iOS 连接认证/会话导航及阅读同步（I1–I3 增量） | iOS 来源/规则/凭据页面、完整双端与真机验收；可选 APNs 与发行准备 |
 
-服务端搜索目前采用字面子串匹配；原生搜索入口的源码缺口见 [当前设计复核](.agents/13-design-review.md)。查询快照有效期为 5 分钟，上限为 2,000 条、8 MiB。阅读器不执行原始 HTML，也不自动加载远程图片。完整实施范围与验证记录见 [实施记录](.agents/14-implementation-status.md)。
+服务端搜索目前采用字面子串匹配；原生搜索入口和当前交互见 [当前设计复核](.agents/13-design-review.md)。查询快照有效期为 5 分钟，上限为 2,000 条、8 MiB。阅读器不执行原始 HTML，也不自动加载远程图片。完整实施范围与验证记录见 [实施记录](.agents/14-implementation-status.md)。
 
 ## 开发与贡献
 
@@ -146,7 +146,8 @@ python3 scripts/dev.py down
 | 目录 | 职责 |
 | --- | --- |
 | `apps/macos` | 原生 macOS 应用 |
-| `apps/apple/Packages/MeltedKit` | Swift 协议、设计系统与 Markdown 渲染 |
+| `apps/apple/Packages/MeltedKit` | Swift 协议、共享状态、设计系统与 Markdown 渲染 |
+| `apps/ios` | iPhone 工程与组件样例，完整业务页面仍在推进 |
 | `server` | TypeScript 领域模块、HTTP 与两种存储适配 |
 | `contracts` | OpenAPI、JSON Schema 与共享 fixture |
 | `assets` | 品牌矢量资产与真实应用截图 |

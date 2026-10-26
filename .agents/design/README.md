@@ -26,8 +26,8 @@
 | [ContentRowView](../../apps/apple/Packages/MeltedKit/Sources/MeltedDesignSystem/ContentRowView.swift) / [CategoryLabel](../../apps/apple/Packages/MeltedKit/Sources/MeltedDesignSystem/CategoryLabel.swift) | 列表与轻分类 | 圆角 10、inset 16×14、标题 3 行/摘要 4 行；未读点为已知差异 |
 | [LibraryStatusBar](../../apps/apple/Packages/MeltedKit/Sources/MeltedDesignSystem/LibraryStatusBar.swift) | 列表底栏 | 左侧紧凑品牌、右侧条数/加载；水平 24 / 垂直 10；空列表仍显示 |
 | [SearchPalette](../../apps/macos/Sources/Melted/Features/Search/SearchPalette.swift) / [MeltedFilterChip](../../apps/apple/Packages/MeltedKit/Sources/MeltedDesignSystem/Controls/MeltedFilterChip.swift) | 查询面板与条件状态 | 面板圆角 14、建议区最大高 280、条件高 24；当前缺主窗口挂载 |
-| [ReadingHeader](../../apps/macos/Sources/Melted/Features/Reading/ReadingHeader.swift) / [ReadingMetadata](../../apps/macos/Sources/Melted/Features/Reading/ReadingMetadata.swift) | 标题/时间/收藏与文末字段 | 标题 24，正文宽≤720，信息字号 12；窄处重排 |
-| [ReadingEvidence](../../apps/macos/Sources/Melted/Features/Reading/ReadingEvidence.swift) | 状态与编号来源 | 普通状态文末，风险前置，切文收起，无大卡片 |
+| [ReadingHeader](../../apps/apple/Packages/MeltedKit/Sources/MeltedFeatures/ReadingHeader.swift) / [ReadingMetadata](../../apps/apple/Packages/MeltedKit/Sources/MeltedFeatures/ReadingMetadata.swift) | 标题/时间/收藏与文末字段 | 标题 24，正文宽≤720，信息字号 12；窄处重排 |
+| [ReadingEvidence](../../apps/apple/Packages/MeltedKit/Sources/MeltedFeatures/ReadingEvidence.swift) | 状态与编号来源 | 普通状态文末，风险前置，切文收起，无大卡片 |
 | [ReadingCodeBlock](../../apps/apple/Packages/MeltedKit/Sources/MeltedRendering/ReadingCodeBlock.swift) / [CodeHighlighting](../../apps/apple/Packages/MeltedKit/Sources/MeltedRendering/CodeHighlighting.swift) | 原生代码与离线语法高亮 | 13 pt monospaced、10 pt 圆角、16 pt inset、36 pt 语言/复制栏；未知/超大回退原文 |
 | [ReadingMarkdown](../../apps/apple/Packages/MeltedKit/Sources/MeltedRendering/ReadingMarkdown.swift) | 原生文档 | readingMetricsPt，长表/代码局部横滚，源 HTML 不执行，按需媒体引用 |
 | [ReadingMedia](../../apps/apple/Packages/MeltedKit/Sources/MeltedRendering/ReadingMedia.swift) / [EmbeddedPlayer](../../apps/apple/Packages/MeltedKit/Sources/MeltedRendering/EmbeddedPlayer.swift) | 图片与官方播放器 | mediaMetricsPt，原生占位/加载/失败/关闭；图片最长展示高 720，播放器最小高 200，默认无外部请求 |

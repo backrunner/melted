@@ -1,0 +1,32 @@
+Window: "", App: Melted.
+0 sheet Secondary Actions: Raise
+	1 container
+		2 search text field (settable) Description: 搜索与筛选, Placeholder: 搜索内容、分类、标签或关注主题
+		3 scroll area Secondary Actions: Scroll Up, Scroll Down
+			4 heading 分类
+			5 button 分类：工作
+			6 button 分类：文化
+			7 button 分类：生活
+			8 button 分类：资料
+			9 heading 标签
+			10 button 标签：城市
+			11 button 标签：摄影
+			12 button 标签：阅读
+			13 heading 关注
+			14 button 关注：周末安排
+			15 scroll bar (settable, float) 0
+				16 value indicator (settable, float) 0
+				17 increment arrow button
+				18 decrement arrow button
+				19 increment page button
+				20 decrement page button
+		21 text 7 条结果
+		22 button 完成
+23 menu bar
+	24 Melted
+	25 Edit
+	26 View
+	27 Window
+	28 Help
+
+The focused UI element is 2 search text field (settable) Description: 搜索与筛选, Placeholder: 搜索内容、分类、标签或关注主题

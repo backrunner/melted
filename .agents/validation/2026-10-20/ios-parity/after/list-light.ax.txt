@@ -1,0 +1,37 @@
+Window: "资讯", App: Melted.
+0 standard window 资讯, ID: main, Secondary Actions: Raise
+	1 container
+		2 scroll area Secondary Actions: Scroll Up, Scroll Down
+			3 list Secondary Actions: AXScrollToTop, AXScrollToBottom
+				4 button Description: 代码也应该好好阅读, 代码排版开发样例：等宽字体、语法高亮、缩进和长行，保持与正文一致的阅读节奏。, 分类：资料, 10月17日, Value: 已读
+				5 button Description: 图书馆的周末：把一个下午留给阅读, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 10月14日, Value: 已读
+				6 button Description: 慢慢看一条街：日常摄影练习, 不急着找特别的景色，从光线、距离和人的活动观察熟悉的街道。, 分类：资料, 10月14日, Value: 已读
+				7 button Description: 社区步行路线调整：仍需确认具体日期, 样例展示如何保留来源中的不确定性，而不是把尚未确认的消息改写成事实。, 分类：生活, 10月14日, Value: 已读
+				8 button Description: 把零散笔记整理成能再次找到的资料, 保留原意，补上背景，再用少量分类建立长期可用的个人资料库。, 分类：资料, 10月14日, Value: 已读
+				9 button Description: 下周讨论前，需要准备的三件事, 一条工作消息的整理示例：明确准备事项，保留尚未确定的会议时间。, 分类：工作, 10月14日, Value: 已读
+				10 button Description: 重读一本书，为什么会看到不同的内容, 同一本书在不同时间带来不同感受。这条样例将个人观点与可核验事实分开。, 分类：文化, 10月14日, Value: 已读
+				11 heading 更早
+			12 scroll bar (settable, float) 0
+				13 value indicator (settable, float) 0
+				14 increment arrow button
+				15 decrement arrow button
+				16 increment page button
+				17 decrement page button
+		18 text Melted 共 7 条内容
+	19 toolbar
+		20 资讯视图
+			21 radio button Description: 纯文本文稿, Value: 1, ID: doc.text
+			22 radio button Description: 圆形, Value: 0, ID: circle
+			23 radio button Description: 书签, Value: 0, ID: bookmark
+		24 button Description: 设置, Help: 设置（⌘,）, ID: gearshape, Secondary Actions: Increment, Decrement, Delete, Cancel, Move previous, Remove from toolbar
+	25 close button
+	26 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	27 minimize button
+28 menu bar
+	29 Melted
+	30 Edit
+	31 View
+	32 Window
+	33 Help
+
+The focused UI element is 0 standard window 资讯, ID: main, Secondary Actions: Raise

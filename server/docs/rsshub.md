@@ -10,6 +10,16 @@
 {"base_url":"https://feeds.example.com","allowed_routes":["/bbc","/douban/book/latest","/hackernews"],"allow_private":false}
 ```
 
+不必自行部署 RSSHub 容器：可直接配置官方或其他允许运营者使用的公共 HTTPS 实例。例如在 `.env` 设置：
+
+```sh
+PLUGIN_CONFIG={"rsshub":{"base_url":"https://rsshub.rssforever.com","allowed_routes":["/bbc","/douban/book/latest"],"allow_private":false}}
+```
+
+此时不启用 `rsshub` Compose profile。官方[公共实例说明](https://docs.rsshub.app/guide/instances)允许直接使用实例；[FAQ](https://docs.rsshub.app/guide/faqs)说明 `rsshub.app` 免费、缓存 120 分钟，严格反爬路由可能不稳定（2026-10-27 查阅）。示例不代表当前网络或所选路由已实测成功；目录和采集接口都需实际可达。订阅路径会发往所选实例；更换实例会改变处理目的地声明，因此不自动切换到另一个公共服务。自托管是控制上游配置与可用性的选项，不是 Melted 的强制依赖。
+
+2026-10-27 本机 HTTP 探测：官方社区列表中的 `rsshub.rssforever.com/api/namespace` 返回 200，`/bbc/world-asia?format=json`、`/douban/book/latest?format=json` 分别返回有效 JSON Feed 1.1 的 17、10 条条目；上述配置采用该实例。其 `/hackernews/best?format=json` 返回 503。`rsshub.app/api/namespace` 和 `/hackernews/best?format=json` 均返回 403；这只描述本次网络出口与路由结果，不保证持续可用。选择公共实例后仍应从实际 Melted 服务端网络验证目录及所需来源；HTTP 探测不等于双后端采集入库验收。
+
 `allowed_routes` 按完整路径段匹配：`/bbc` 允许 `/bbc/world-asia`，不允许 `/bbcevil`。禁止 query、fragment、控制字符、路径穿越、双重编码和改变 origin。来源名称、ID 和游标拒绝无法在两个后端一致存储的文本。运营者应只授权公开路由；不要授权私人关注、登录通知、任意 URL 抓取或上游 AI 转换路由。固定实例是运营者信任的网络目标，不是任意 URL 抓取代理。实例 DNS、上游采集权限及 egress 隔离仍由运营者负责，路径检查不构成第三方 RSSHub 的沙箱。
 
 实例配置的 `RSSHUB_ACCESS_KEY` 作为服务端秘密单独注入。RSSHub 当前使用 `key` query 验证访问密钥，采集器仅在出站请求时注入，不保存完整请求 URL、不记录上游异常原文，不将密钥传给账户。公开部署需 HTTPS，并在反向代理日志中屏蔽 query。不要把平台 Cookie 放入 Melted 来源配置。首版参考实例不包含登录源、浏览器、Redis 或额外模型服务。
@@ -39,7 +49,7 @@ PLUGIN_CONFIG={"rsshub":{"base_url":"http://rsshub:1200","allowed_routes":["/bbc
 docker compose --profile rsshub up --build -d
 ```
 
-不需要内置实例时，设置自己的 HTTPS 地址并使用普通 `docker compose up --build -d`。`allow_private` 只授权此固定实例，不允许用户提交其他内网地址；不跟随 HTTP 重定向。所有用户共享实例只适用于本版公开来源范围。
+不需要内置实例时，设置自托管或公共实例的 HTTPS 地址并使用普通 `docker compose up --build -d`。`allow_private` 只授权此固定实例，不允许用户提交其他内网地址；不跟随 HTTP 重定向。所有用户共享实例只适用于本版公开来源范围。
 
 ### Cloudflare
 

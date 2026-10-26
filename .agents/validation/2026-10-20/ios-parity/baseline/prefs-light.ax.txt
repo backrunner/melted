@@ -1,0 +1,29 @@
+Window: "", App: Melted.
+0 sheet Secondary Actions: Raise
+	1 container
+		2 text 内容与输出偏好
+		3 scroll area
+			4 text 描述你希望看到的内容，以及分类和输出方式，留空表示不指定 分类与标签
+			5 container 分类与标签
+				6 text field (settable) Description: 分类与标签, Value: 按文化和出行分类，标注原文提到的城市, Placeholder: 例如：按文化、生活、工作分类，为提到的城市和人物添加标签
+			7 text 想看到的内容
+			8 container 想看到的内容
+				9 text field (settable) Description: 想看到的内容, Value: 本地文化活动或交通变化，排除仅有商业推广的内容, Placeholder: 例如：关注本地文化活动、阅读和公共服务变化，少看重复推广
+			10 text 个人偏好
+			11 container 个人偏好
+				12 text field (settable) Description: 个人偏好, Value: 保留日期、不确定性和来源, Placeholder: 例如：保留不同观点；信息不确定时明确说明，不替我推断立场
+			13 text 输出偏好
+			14 container 输出偏好
+				15 text field (settable) Description: 输出偏好, Value: 简体中文，简洁短文，先摘要再列关键事实和来源, Placeholder: 例如：使用简体中文，先给摘要，再列关键事实和来源，语气简洁
+		16 text 偏好已启用
+		17 button 查看整理规则
+		18 button 完成
+		19 button (disabled) 保存偏好
+20 menu bar
+	21 Melted
+	22 Edit
+	23 View
+	24 Window
+	25 Help
+
+The focused UI element is 0 sheet Secondary Actions: Raise

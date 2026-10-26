@@ -1,0 +1,34 @@
+Window: "资讯", App: Melted.
+0 standard window 资讯, ID: main, Secondary Actions: Raise
+	1 container
+		2 button 返回
+		3 scroll area
+			4 heading 下周讨论前，需要准备的三件事
+			5 text 更新时间 2026年10月14日 星期三 13:00
+			6 button Description: 收藏, Help: 收藏这条资讯, ID: reader-save
+			7 heading 准备事项
+			8 unknown Description: 未完成, 整理本周观察到的问题。, Secondary Actions: show menu
+			9 unknown Description: 未完成, 每个问题准备一个具体例子。, Secondary Actions: show menu
+			10 unknown Description: 未完成, 写下最想讨论的一个决定。, Secondary Actions: show menu
+			11 text 会议时间尚未确定，收到正式安排后再更新日历。 这是虚构工作消息，不是真实会议通知。 分类 工作 依据 无需事实核验
+			12 button Description: 展开 1 个来源, Value: 已收起, ID: reader-sources
+	13 toolbar
+		14 资讯视图
+			15 radio button Description: 纯文本文稿, Value: 1, ID: doc.text
+			16 radio button Description: 圆形, Value: 0, ID: circle
+			17 radio button Description: 书签, Value: 0, ID: bookmark
+		18 container Help: 调整筛选（⌘F）, Secondary Actions: Move previous, Move next, Remove from toolbar
+			19 button Description: 筛选：工作, Help: 调整筛选（⌘F）
+			20 button Description: 筛选：工作, Help: 清除搜索与筛选, ID: xmark
+		21 button Description: 设置, Help: 设置（⌘,）, ID: gearshape, Secondary Actions: Increment, Decrement, Delete, Cancel, Move previous, Remove from toolbar
+	22 close button
+	23 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	24 minimize button
+25 menu bar
+	26 Melted
+	27 Edit
+	28 View
+	29 Window
+	30 Help
+
+The focused UI element is 0 standard window 资讯, ID: main, Secondary Actions: Raise

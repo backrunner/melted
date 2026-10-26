@@ -1,0 +1,11 @@
+The following is a diff from the previous accessibility tree for Window: "" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 74
++			106 button Description: 打开内容：分页阅读 61：城市与日常, Value: 未读
++			107 button Description: 打开内容：分页阅读 62：城市与日常, Value: 未读
++			108 button Description: 打开内容：分页阅读 63：城市与日常, Value: 未读
++			109 button Description: 打开内容：分页阅读 64：城市与日常, Value: 已读
++			110 button Description: 打开内容：分页阅读 65：城市与日常, Value: 已读
+~			34 scroll bar (settable, float) 0.9264838129496403
+~				35 value indicator (settable, float) 0.9264838129496403
+~		40 text 65 条结果
+The focused UI element is 16 search text field (settable) Description: 搜索与筛选, Value: 分页阅读, Placeholder: 搜索内容、分类、标签或关注主题

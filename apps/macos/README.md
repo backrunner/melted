@@ -7,7 +7,7 @@ SwiftUI 原生应用，最低目标 macOS 14。当前视觉基线见 [UI v1.1](.
 | 路径 | 职责 |
 | --- | --- |
 | `Sources/Melted/App` | App 生命周期、窗口尺寸、菜单、toolbar、双窗格和窄窗路由 |
-| `Sources/Melted/State` | 工作台状态、请求代际、登录恢复、阅读状态 mutation；`WorkspaceClient` 是可替换的服务边界 |
+| `../apple/Packages/MeltedKit/Sources/MeltedClientState` | 工作台状态、请求代际、登录恢复、阅读状态 mutation；`WorkspaceClient` 是可替换的服务边界 |
 | `Sources/Melted/Features/Connection` | Landing、服务器确认、登录动作和浏览器认证适配 |
 | `Sources/Melted/Features/Library` | 日期分组、内容列表和针对被点击行的菜单 |
 | `Sources/Melted/Features/Reading` | 阅读容器、正文、标题动作、元信息和来源依据 |
@@ -41,7 +41,7 @@ sh scripts/build-macos.sh
 
 ## 验证
 
-在本目录执行 `swift test`，覆盖启动恢复去重、登录去重、右键目标和取消阅读任务。共享包测试在 `../apple/Packages/MeltedKit` 执行 `swift test`。根目录 `scripts/check.sh` 会运行两组测试以及构建、设计和服务端检查。测试使用隔离的 UserDefaults 与 actor stub，不读写真实钥匙串。
+在本目录执行 `swift test`，验证桌面 shell 与共享状态接线及原字号基准。启动恢复去重、登录去重、右键目标、取消阅读任务等业务测试已随状态移入共享包，在 `../apple/Packages/MeltedKit` 执行 `swift test`。根目录 `scripts/check.sh` 还执行 iOS 模拟器测试及构建、设计和服务端检查。测试使用隔离的 UserDefaults 与 actor stub，不读写真实钥匙串。
 
 真实窗口和签名证据按构建与日期保留：见 [品牌与切页](../../.agents/validation/2026-10-16/brand-position.md)、[开源准备](../../.agents/validation/2026-10-17/publication.md)及[完整证据索引](../../.agents/13-design-review.md)。
 

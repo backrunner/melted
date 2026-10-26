@@ -1,0 +1,39 @@
+The following is a diff from the previous accessibility tree for Window: "资讯" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 0-3, 5-7, 14-35
++14 standard window 资讯, ID: main, Secondary Actions: Raise
++	15 container
++		16 button 返回
++		17 scroll area Secondary Actions: Scroll Up, Scroll Down
++			18 heading 把零散笔记整理成能再次找到的资料
++			19 text 更新时间 2026年10月14日 星期三 14:00
++			20 button Description: 收藏, Help: 收藏这条资讯, ID: reader-save
++			21 heading 先写下背景
++			22 text 一段话离开原来的上下文后，可能很难理解。整理时补充为什么记录、适用的范围，以及还没有想清楚的部分。
++			23 heading 给资料留一个入口
++			24 text 分类用于粗略区分用途，标签描述内容。两者不需要把每个词都重复一遍。 代码
++			25 button Description: 复制代码, Help: 复制完整代码
++			26 scroll area
++				27 text 标题：下次还想找到的内容
+背景：当时在解决什么问题
+待确认：哪些地方还缺少证据
++			28 text 这是开发样例，内容由项目直接编写。 分类 资料 标签 阅读 依据 无需事实核验
++			29 button Description: 展开 1 个来源, Value: 已收起, ID: reader-sources
++			30 scroll bar (settable, float) 0
++				31 value indicator (settable, float) 0
++				32 increment arrow button
++				33 decrement arrow button
++				34 increment page button
++				35 decrement page button
++	36 toolbar
++		37 资讯视图
++			38 radio button Description: 纯文本文稿, Value: 1, ID: doc.text
++			39 radio button Description: 圆形, Value: 0, ID: circle
++			40 radio button Description: 书签, Value: 0, ID: bookmark
++		41 container Help: 调整筛选（⌘F）, Secondary Actions: Move previous, Move next, Remove from toolbar
++			42 button Description: 筛选：1 个筛选, Help: 调整筛选（⌘F）
++			43 button Description: 筛选：1 个筛选, Help: 清除搜索与筛选, ID: xmark
++		44 button Description: 设置, Help: 设置（⌘,）, ID: gearshape, Secondary Actions: Increment, Decrement, Delete, Cancel, Move previous, Remove from toolbar
++	45 close button
++	46 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
++	47 minimize button
+The focused UI element is 14 standard window 资讯, ID: main, Secondary Actions: Raise

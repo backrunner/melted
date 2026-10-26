@@ -1,0 +1,25 @@
+2026-10-20 I3 local validation
+Base: 512d14221d4f6975cc1128478c59551bdeeec9bb
+Version: 0.2.0 (13); bundle: com.alkinum.melted
+Shared Swift: 34 Core (33 pass + 1 opt-in skip) + 4 DesignSystem + 47 ClientState; warnings-as-errors passed
+Live media opt-in: the skipped WebP transport test separately passed; all 85 cases covered across these runs, image decoded 550x368
+macOS shell: 1 passed
+macOS native build: succeeded; development signing
+iOS device Release: succeeded, CODE_SIGNING_ALLOWED=NO; not installable signed proof
+iOS simulator: final xcresult build/ios-i3-verified, 57/57 passed, 0 failed, 0 skipped; 48 unit/shared-state + 9 UI tests
+Reading UI: all 3 passed; Foundation UI: all 4 passed; Session UI: both passed
+TypeScript: npm run check passed in Apple Container
+Design: 84 Markdown files, 687 local links, 5 JSON examples, 34 color pairs, min contrast 4.71:1; passed
+git diff --check: passed
+Desktop UI after unlock: light/dark reader, code, evidence expansion verified; same-account native macOS/iPhone simulator read/save, conflict/retry, update/delete/restore passed.
+Desktop compact return-position regression found; fixed by preserving the list instance. Final return-position UI verification pending while another UI interaction changes the active window.
+Final accessibility toolbar adjustment: build/ios-i3-accessibility-final, 1/1 passed; all 3 accessibility screenshots replaced from this run.
+Full 57-case iOS run preceded this narrow toolbar layout adjustment; shared/macOS tests and all platform builds repeated afterward.
+build/Melted.app/Contents/MacOS/Melted SHA-256 db66b8af1187e23a1c5a2f77c023f7f450cd1b61658c90aa6c890ba775e47e3e
+build/ios-device/Build/Products/Release-iphoneos/Melted.app/Melted SHA-256 be0c0fff21b4d1fec0d3fc0b4c864b69927d8a94f214cb3bd965a1df780d1748
+build/ios/Build/Products/Debug-iphonesimulator/Melted.app/Melted SHA-256 e55ecea048ee16a830fb59cf435d674f4d45f5d651747039a8b9043dcc58ef0e
+
+2026-10-20 unlock follow-up: macOS rebuilt and development-signed; shell test passed (warnings-as-errors).
+Final macOS artifact SHA-256: 0200ca14936774c29f11e81362cf4152f28a548905d42ad1ddee561eadc509cb
+Earlier macOS reader and cross-platform screenshots above precede the compact return-position fix. iOS binary unchanged.
+Follow-up static design: 84 Markdown files, 700 local links, 5 JSON examples, 34 color pairs, minimum 4.71:1; passed.

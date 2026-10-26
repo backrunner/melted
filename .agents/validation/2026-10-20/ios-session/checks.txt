@@ -1,0 +1,50 @@
+2026-10-20 I2 final workspace validation (uncommitted)
+Base commit: 512d14221d4f6975cc1128478c59551bdeeec9bb
+Xcode 27.0 (27A266a); host macOS 27.0.1
+Bundle com.alkinum.melted; version 0.2.0 (13)
+Simulator iOS 27.0 (24A434): iPhone 17 EC1FB82C-DA7B-4D58-8C29-82F4C1B421E3
+Simulator iOS 27.0 (24A434): iPhone SE 3 66F65C59-A9C6-49FA-84D0-6F724C420B2C
+
+Current executable identities:
+build/Melted.app/Contents/MacOS/Melted
+SHA256: 1ec3218a17c9fac925e527877fbd9d38051e041c50aa654a52b2bc692b1c2126
+build/ios/Build/Products/Debug-iphonesimulator/Melted.app/Melted
+SHA256: 03e20d1d73aa8efb18f6406ad9179f47fab35197196776217f25ce9efde08ae6
+build/ios-device/Build/Products/Release-iphoneos/Melted.app/Melted
+SHA256: 8806f32fd57699527d1bfdc1e80e7206f7d34f57bd2aa30497eb2a3b719019d5
+
+Actual desktop process:
+6154 /Volumes/BRData/projects/melted/build/Melted.app/Contents/MacOS/Melted
+
+Validation logs (local):
+/tmp/melted-i2-container-shared.log
+Build complete! (3.24秒)
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+✔ Test run with 4 tests in 0 suites passed after 0.003 seconds.
+✔ Test run with 34 tests in 0 suites passed after 0.484 seconds.
+✔ Test run with 34 tests in 0 suites passed after 1.504 seconds.
+/tmp/melted-i2-mac-current-tests.log
+Build complete! (4.01秒)
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+✔ Test run with 1 test in 0 suites passed after 0.006 seconds.
+/tmp/melted-i2-container-mac.log
+Build complete! (4.54秒)
+/tmp/melted-i2-device-bounded.log
+** BUILD SUCCEEDED **
+/tmp/melted-i2-foundation-final.log
+	 Executed 4 tests, with 0 failures (0 unexpected) in 49.008 (49.011) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 49.008 (49.012) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 49.008 (49.013) seconds
+** TEST SUCCEEDED **
+
+build/ios-i2-final-safe-area: 35 unit/state + 2 SessionUITests passed; 1 Foundation UI case failed in this full run.
+Corrected error-case submission test and reran all 4 FoundationUITests: build/ios-i2-foundation-final PASSED.
+build/ios-i2-bounded-viewport: SE 3 viewport/theme/orientation case PASSED; iPhone 17 failed in that intermediate run.
+iPhone 17 final viewport case PASSED in build/ios-i2-foundation-final.
+Server harness TypeScript check and Prettier passed; production server implementation unchanged.
+Script tests: 6 passed. Shared token, brand and icon generator consistency passed.
+Static design: 83 Markdown, 671 links, 5 JSON examples, 34 contrast pairs; min 4.71:1. PASS.
+Device Release arm64 is unsigned: build validation only, not device install.
+External OIDC, physical device protection/lock, iCloud cross-device identity and Chinese IME composition remain unverified.

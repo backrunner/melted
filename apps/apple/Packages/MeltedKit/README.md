@@ -1,4 +1,10 @@
-# MeltedKit 原生媒体渲染
+# MeltedKit 共享 Apple 模块
+
+`MeltedCore` 负责 DTO/API/认证/存储，`MeltedClientState` 负责工作台、来源与预设、服务器偏好和凭据状态，`MeltedDesignSystem` 负责生成 token/品牌/组件，`MeltedRendering` 负责正文渲染，`MeltedFeatures` 复用完整阅读标题/操作、正文、元信息和证据来源。Features 只依赖 Core、DesignSystem、Rendering，通过回调连接 App 状态。ClientState 依赖 Core 和 Combine，不依赖 AppKit/UIKit 或任一 App shell。平台通过 `BrowserAuthenticating` 注入认证呈现，`WorkspacePlatform` 提供地址和身份文案，iOS 通过 `setActive` 控制内容轮询。
+
+原 macOS 状态测试迁入 `Tests/MeltedClientStateTests`，持续覆盖认证、生命周期、分页、冲突、状态同步和删除恢复；Xcode iOS target 直接引用同一测试源码。macOS shell 保留原窗口/菜单/布局。[iOS 工程说明](../../../ios/README.md)。
+
+## 原生媒体渲染
 
 正文继续使用原生 Markdown AST。`EmbeddedMedia` 只解析媒体引用，`ReadingMedia` 管理加载/失败/关闭状态，图片由独立 URLSession 获取，已支持的视频播放器使用独立 WKWebView。新增平台应扩展明确的媒体类型与规范化规则，不向正文开放脚本或通用 WebView。
 

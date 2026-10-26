@@ -1,0 +1,42 @@
+Window: "资讯", App: Melted.
+0 standard window 资讯, ID: main, Secondary Actions: Raise
+	1 container
+		2 scroll area Secondary Actions: Scroll Up, Scroll Down
+			3 list Secondary Actions: AXScrollToTop, AXScrollToBottom
+				4 button Description: 图书馆的周末：把一个下午留给阅读, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 10月14日, Value: 已读
+				5 button Description: 下周讨论前，需要准备的三件事, 一条工作消息的整理示例：明确准备事项，保留尚未确定的会议时间。, 分类：工作, 10月14日, Value: 已读
+				6 button Description: 分页阅读 01：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月30日, Value: 未读
+				7 button Description: 分页阅读 02：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月29日, Value: 已读
+				8 button Description: 分页阅读 03：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月28日, Value: 未读
+				9 button Description: 分页阅读 04：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月27日, Value: 未读
+				10 button Description: 分页阅读 05：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月26日, Value: 未读
+				11 button Description: 分页阅读 06：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月25日, Value: 未读
+				12 button Description: 分页阅读 07：城市与日常, 一份周末阅读安排，整理了需要提前确认的开放时间、活动与路线。, 分类：文化, 9月24日, Value: 未读
+				13 heading 更早
+			14 scroll bar (settable, float) 0
+				15 value indicator (settable, float) 0
+				16 increment arrow button
+				17 decrement arrow button
+				18 increment page button
+				19 decrement page button
+		20 text Melted 共 67 条内容
+	21 toolbar
+		22 资讯视图
+			23 radio button Description: 纯文本文稿, Value: 1, ID: doc.text
+			24 radio button Description: 圆形, Value: 0, ID: circle
+			25 radio button Description: 书签, Value: 0, ID: bookmark
+		26 container Help: 调整筛选（⌘F）, Secondary Actions: Move previous, Move next, Remove from toolbar
+			27 button Description: 筛选：工作, Help: 调整筛选（⌘F）
+			28 button Description: 筛选：工作, Help: 清除搜索与筛选, ID: xmark
+		29 button Description: 设置, Help: 设置（⌘,）, ID: gearshape, Secondary Actions: Increment, Decrement, Delete, Cancel, Move previous, Remove from toolbar
+	30 close button
+	31 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	32 minimize button
+33 menu bar
+	34 Melted
+	35 Edit
+	36 View
+	37 Window
+	38 Help
+
+The focused UI element is 0 standard window 资讯, ID: main, Secondary Actions: Raise

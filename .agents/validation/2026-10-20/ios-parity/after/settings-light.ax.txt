@@ -1,0 +1,43 @@
+Window: "设置", App: Melted.
+0 standard window 设置, ID: com_apple_SwiftUI_Settings_window, Secondary Actions: Raise
+	1 scroll area Secondary Actions: Scroll Up, Scroll Down
+		2 heading 外观
+		3 container
+			4 container 主题
+				5 button 自动
+				6 button (selected) 浅色
+				7 button 深色
+			8 slider 阅读字号, Value: 1, Details: 100%, Secondary Actions: Increment, Decrement
+				9 value indicator 1
+			10 switch 显示列表底栏, Help: 在列表底部显示 Melted 标识、内容条数和载入状态, Value: on
+		11 heading 内容
+		12 button 来源与插件
+		13 heading 服务器设置
+		14 button 内容与输出偏好
+		15 heading 账户
+		16 container
+			17 text 服务器, Value: http://127.0.0.1:8421 Melted 本机开发服务器 仅此 Mac
+			18 button 退出登录
+		19 heading 关于
+		20 container
+			21 text 版本, Value: 0.2.0 13 GPL-3.0-or-later
+			22 button 查看许可协议
+			23 button 第三方声明
+		24 text © 2026 Melted contributors
+		25 scroll bar (settable, float) 0
+			26 value indicator (settable, float) 0
+			27 increment arrow button
+			28 decrement arrow button
+			29 increment page button
+			30 decrement page button
+	31 close button
+	32 zoom button (disabled)
+	33 text 设置
+34 menu bar
+	35 Melted
+	36 Edit
+	37 View
+	38 Window
+	39 Help
+
+The focused UI element is 0 standard window 设置, ID: com_apple_SwiftUI_Settings_window, Secondary Actions: Raise

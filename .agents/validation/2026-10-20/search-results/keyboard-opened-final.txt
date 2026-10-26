@@ -1,0 +1,40 @@
+The following is a diff from the previous accessibility tree for Window: "资讯" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 57-123
+~38 standard window 资讯, ID: main, Secondary Actions: Raise
+~		40 button 返回
++			42 heading 分页阅读 31：城市与日常
++			43 text 更新时间 2026年8月31日 星期一 8:00
++			44 button Description: 收藏, Help: 收藏这条资讯, ID: reader-save
++			45 heading 留一段没有安排的时间
++			46 text 这是一份用于体验 Melted 的开发样例。你可以把阅读、展览或日常消息放在同一个工作台里，按自己的节奏浏览。 周末去图书馆，不必把每一段时间填满。先选一本一直想读的书，再留出散步和休息的空隙。
++			47 heading 出发前确认
++			48 unknown Description: 查询场馆当天的开放时间。, Secondary Actions: show menu
++			49 unknown Description: 需要预约的活动，提前确认余位。, Secondary Actions: show menu
++			50 unknown Description: 把返程安排留得宽松一些。, Secondary Actions: show menu
++			51 text 信息整理应该减少打扰，也给判断留出空间。
++			52 heading 一个轻松的安排
+~			53 scroll area
+~				54 heading 时段
+~				55 heading 安排
+~				56 text 午后 到馆，选择座位和读物 傍晚 整理几条笔记，沿街散步
++			57 text 这不是实际活动公告，地点和开放信息需要另行确认。 分类 文化 标签 阅读、城市 关注 周末安排 依据 无需事实核验
++			58 button Description: 展开 1 个来源, Value: 已收起, ID: reader-sources
++			59 scroll bar (settable, float) 0
++				60 value indicator (settable, float) 0
++				61 increment arrow button
++				62 decrement arrow button
++				63 increment page button
++				64 decrement page button
++	65 toolbar
++		66 资讯视图
++			67 radio button Description: 纯文本文稿, Value: 1, ID: doc.text
++			68 radio button Description: 圆形, Value: 0, ID: circle
++			69 radio button Description: 书签, Value: 0, ID: bookmark
++		70 container Help: 调整筛选（⌘F）, Secondary Actions: Move previous, Move next, Remove from toolbar
++			71 button Description: 筛选：分页阅读, Help: 调整筛选（⌘F）
++			72 button Description: 筛选：分页阅读, Help: 清除搜索与筛选, ID: xmark
++		73 button Description: 设置, Help: 设置（⌘,）, ID: gearshape, Secondary Actions: Increment, Decrement, Delete, Cancel, Move previous, Remove from toolbar
++	74 close button
++	75 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
++	76 minimize button
+The focused UI element is 38 standard window 资讯, ID: main, Secondary Actions: Raise

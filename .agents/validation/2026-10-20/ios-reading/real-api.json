@@ -1,0 +1,18 @@
+{
+  "server": "isolated Node/PostgreSQL production API",
+  "concurrent_write_statuses": [
+    200,
+    409
+  ],
+  "reconcile_retry": "read=true saved=true",
+  "idempotent_replay": true,
+  "paginated_unique_items": 65,
+  "expired_query_cursor": 410,
+  "content_update_detail": "revision and title refreshed",
+  "deleted_detail_status": 404,
+  "fixture_restore_changes": [
+    "upsert",
+    "delete",
+    "upsert"
+  ]
+}

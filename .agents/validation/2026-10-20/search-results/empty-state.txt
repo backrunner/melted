@@ -1,0 +1,7 @@
+The following is a diff from the previous accessibility tree for Window: "" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 43-79
+~		40 search text field (settable) Description: 搜索与筛选, Value: 完全不存在的搜索内容, Placeholder: 搜索内容、分类、标签或关注主题
+~		41 scroll area
++			83 text 没有匹配的内容
+~		80 text 0 条结果
+The focused UI element is 40 search text field (settable) Description: 搜索与筛选, Value: 完全不存在的搜索内容, Placeholder: 搜索内容、分类、标签或关注主题
