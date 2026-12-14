@@ -53,7 +53,7 @@ test("pinned real DeepSeek Harness boots isolated ACP profile, calls collection 
         type: "message",
         role: "assistant",
         content: [],
-        model: "deepseek-v4-flash",
+        model: "deepseek-flash",
         stop_reason: null,
         stop_sequence: null,
         usage: { input_tokens: 30, output_tokens: 0 },

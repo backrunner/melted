@@ -12,7 +12,7 @@
       "allowed_origins": ["https://feeds.bbci.co.uk", "https://www.bbc.com"],
       "model_origin": "https://api.deepseek.com",
       "model_base_url": "https://api.deepseek.com/anthropic",
-      "model": "deepseek-v4-flash",
+      "model": "deepseek-flash",
       "api_key_env": "DEEPSEEK_API_KEY"
     }
   ]

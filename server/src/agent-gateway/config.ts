@@ -22,7 +22,7 @@ export const gatewayConfigSchema = z
             model: z
               .string()
               .regex(/^[a-zA-Z0-9._-]{1,100}$/)
-              .default("deepseek-v4-flash"),
+              .default("deepseek-flash"),
             model_base_url: z
               .url()
               .default("https://api.deepseek.com/anthropic"),
